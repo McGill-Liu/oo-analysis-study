@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>温习室 · 期末复习</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #252443;
+      background: #f8f8fd;
+      font:
+        16px/1.6 "PingFang SC",
+        "Microsoft YaHei",
+        sans-serif;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid #e8e6f4;
+    }
+    .bar,
+    main {
+      width: min(1100px, 91%);
+      margin: auto;
+    }
+    .bar,
+    .brand,
+    nav,
+    nav a,
+    .bottom {
+      display: flex;
+      align-items: center;
+    }
+    .bar {
+      height: 68px;
+      justify-content: space-between;
+    }
+    .brand {
+      gap: 10px;
+      font-weight: 800;
+      font-size: 21px;
+    }
+    .brand svg {
+      width: 37px;
+      background: #604fdd;
+      padding: 7px;
+      border-radius: 11px;
+      transform: rotate(-6deg);
+    }
+    nav {
+      gap: 12px;
+      font-size: 15px;
+      color: #5e5c77;
+    }
+    nav a {
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+    nav a:hover,
+    nav a[aria-current] {
+      background: #eeebff;
+      color: #5140c3;
+    }
+    main {
+      padding: clamp(44px, 8vh, 100px) 0;
+    }
+    h1 {
+      font-size: clamp(32px, 4vw, 49px);
+      letter-spacing: -1px;
+      margin: 5px 0 6px;
+      line-height: 1.4;
+    }
+    small {
+      color: #6451cf;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+    p {
+      color: #65647c;
+      margin: 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      margin-top: 38px;
+    }
+    .card {
+      border-radius: 23px;
+      overflow: hidden;
+      background: white;
+      border: 1px solid #e5e4f0;
+      box-shadow: 0 7px 26px #39316e08;
+      transition: 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 28px #39316e16;
+      border-color: var(--ink);
+    }
+    .cover {
+      display: grid;
+      place-items: center;
+      height: 195px;
+      background:
+        radial-gradient(#ffffffad 1px, transparent 1.3px) 0 0/15px 15px,
+        linear-gradient(130deg, var(--tint), var(--shade));
+      color: var(--ink);
+    }
+    .cover svg {
+      width: 210px;
+      height: 165px;
+      stroke: #302e56;
+      stroke-width: 3;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      fill: #fffcf2;
+    }
+    .copy {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    h2 {
+      font-size: clamp(19px, 2vw, 23px);
+      margin: 0 0 10px;
+    }
+    .copy p {
+      font-size: 15px;
+      line-height: 1.85;
+      margin-bottom: 30px;
+    }
+    .bottom {
+      color: var(--ink);
+      font-weight: 650;
+      justify-content: space-between;
+      margin-top: auto;
+      border-top: 1px solid #eeedf5;
+      padding-top: 18px;
+    }
+    .bottom b {
+      background: var(--tint);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+    iframe {
+      display: block;
+      border: 0;
+      width: 100%;
+      height: calc(100dvh - 69px);
+    }
+    [hidden] {
+      display: none;
+    }
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin-top: 22px;
+      }
+      .card {
+        flex-direction: row;
+      }
+      .cover {
+        height: auto;
+        width: 30%;
+        flex: none;
+      }
+      .cover svg {
+        width: 94%;
+        height: auto;
+      }
+      .copy {
+        padding: 18px;
+      }
+      .copy p {
+        margin-bottom: 12px;
+        font-size: 14px;
+      }
+      .bottom {
+        padding-top: 9px;
+        font-size: 14px;
+      }
+      .bottom b {
+        height: 26px;
+          font-size: 16px;
+        width: 26px;
+      }
+      nav {
+        gap: 3px;
+        font-size: 14px;
+      }
+      nav a {
+        padding: 7px 9px;
+      }
+      .brand {
+        font-size: 18px;
+        gap: 5px;
+      }
+      .brand svg {
+        width: 30px;
+      }
+      main {
+        padding: 28px 0;
+      }
+      h2 {
+        font-size: 18px;
+        margin-bottom: 5px;
+      }
+      h1 {
+        font-size: 29px;
+      }
+    }
+    @media (max-width: 550px) {
+      .bar {
+        width: 96%;
+      }
+      .brand svg {
+        display: none;
+      }
+      .brand {
+        font-size: 16px;
+      }
+      .copy {
+        padding: 13px;
+      }
+      .cover {
+        width: 26%;
+      }
+      nav a {
+        padding: 7px 5px;
+        font-size: 13px;
+      }
+      h2 {
+        font-size: 16px;
+      }
+      .bar {
+        height: 55px;
+      }
+      iframe {
+        height: calc(100dvh - 56px);
+      }
+    }
+  </style>
+  <header>
+    <div class="bar">
+      <a class="brand" href="#"
+        ><svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="white"
+          stroke-width="2"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"
+          /></svg
+        >温习室</a
+      >
+      <nav aria-label="课程切换">
+        <a href="#">首页</a><a href="#co">计组</a><a href="#se">软件工程</a
+        ><a href="#oo">面向对象</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <small>期末复习</small>
+    <h1>今天想复习哪门课？</h1>
+    <p>选一门课开始学习，随时可以从顶部切换。</p>
+    <div class="grid">
+      <a
+        class="card"
+        href="#co"
+        data-url="/computer-organization-study/"
+        style="--ink: #265fae; --tint: #e4f2ff; --shade: #c2dcff"
+      >
+        <div class="cover">
+          <svg viewBox="0 0 220 170" aria-hidden="true">
+            <ellipse
+              cx="110"
+              cy="146"
+              rx="78"
+              ry="9"
+              fill="#a9c9f6"
+              stroke="none"
+            />
+            <g transform="rotate(-10 110 85)">
+              <path
+                d="M30 85H190M30 64H190M30 106H190M88 11V157M110 11V157M132 11V157"
+                stroke-width="8"
+              />
+              <path
+                d="M30 85H190M30 64H190M30 106H190M88 11V157M110 11V157M132 11V157"
+                stroke="#ffce68"
+                stroke-width="3"
+              />
+              <rect
+                x="51"
+                y="30"
+                width="118"
+                height="116"
+                rx="17"
+                fill="#487bdb"
+              />
+              <rect
+                x="51"
+                y="24"
+                width="118"
+                height="115"
+                rx="17"
+                fill="#80adff"
+              />
+              <rect x="70" y="43" width="80" height="77" rx="10" />
+              <text
+                x="110"
+                y="91"
+                font-family="sans-serif"
+                text-anchor="middle"
+                font-size="25"
+                font-weight="bold"
+                stroke="none"
+                fill="#302e56"
+              >
+                CPU
+              </text>
+            </g>
+            <path
+              d="M191 14Q192 28 203 29Q192 30 191 44Q190 30 179 29Q190 28 191 14Z"
+              fill="#ffd864"
+            />
+          </svg>
+        </div>
+        <div class="copy">
+          <h2>计算机组成原理</h2>
+          <p>从二进制和数据运算入手，梳理存储器、指令和 CPU 的工作过程。</p>
+          <div class="bottom">进入计组自习室<b>→</b></div>
+        </div></a
+      >
+      <a
+        class="card"
+        href="#se"
+        data-url="/software-engineering-cram/"
+        style="--ink: #a54b25; --tint: #fff1df; --shade: #ffd4ba"
+      >
+        <div class="cover">
+          <svg viewBox="0 0 220 170" aria-hidden="true">
+            <ellipse
+              cx="110"
+              cy="146"
+              rx="78"
+              ry="9"
+              fill="#efbf99"
+              stroke="none"
+            />
+            <g transform="rotate(10 110 85)">
+              <rect
+                x="51"
+                y="21"
+                width="118"
+                height="126"
+                rx="12"
+                fill="#f59b67"
+              />
+              <rect x="61" y="31" width="98" height="106" rx="6" />
+              <rect
+                x="86"
+                y="12"
+                width="48"
+                height="28"
+                rx="8"
+                fill="#ffce62"
+              />
+              <path
+                d="M100 23H120M103 64H143M103 88H143M103 112H130M73 62l6 6 12-14M73 86l6 6 12-14"
+                fill="none"
+              />
+              <rect
+                x="73"
+                y="105"
+                width="14"
+                height="14"
+                rx="3"
+                fill="#f6bca4"
+              />
+            </g>
+            <circle cx="164" cy="112" r="28" fill="#ffce62" />
+            <path d="M151 111l10 10 17-20" fill="none" stroke-width="5" />
+          </svg>
+        </div>
+        <div class="copy">
+          <h2>软件工程</h2>
+          <p>沿着软件开发流程，复习需求分析、系统设计、测试和项目管理。</p>
+          <div class="bottom">进入软工自习室<b>→</b></div>
+        </div></a
+      >
+      <a
+        class="card"
+        href="#oo"
+        data-url="/oo-analysis-study/"
+        style="--ink: #5842c7; --tint: #f0ebff; --shade: #d7ceff"
+      >
+        <div class="cover">
+          <svg viewBox="0 0 220 170" aria-hidden="true">
+            <ellipse
+              cx="110"
+              cy="146"
+              rx="91"
+              ry="9"
+              fill="#c4b9f4"
+              stroke="none"
+            />
+            <path d="M110 60V87H60V110M110 87H160V110" fill="none" />
+            <path d="M100 77L110 60L120 77Z" />
+            <rect x="68" y="15" width="84" height="45" rx="9" fill="#a898ff" />
+            <rect x="16" y="105" width="84" height="41" rx="8" />
+            <rect
+              x="120"
+              y="105"
+              width="84"
+              height="41"
+              rx="8"
+              fill="#ffda82"
+            />
+            <path
+              d="M68 35H152M89 46H130M16 122H100M120 122H204M37 134H76M140 134H180"
+            />
+            <path
+              d="M180 28Q181 42 192 43Q181 44 180 58Q179 44 168 43Q179 42 180 28Z"
+              fill="#ffcf56"
+            />
+          </svg>
+        </div>
+        <div class="copy">
+          <h2>面向对象系统分析与设计</h2>
+          <p>从类和对象学起，读懂 UML 图，再用作业原题练习建模和设计。</p>
+          <div class="bottom">进入面向对象温习室<b>→</b></div>
+        </div></a
+      >
+    </div>
+  </main>
+  <div id="desk"></div>
+  <script>
+    const home = document.querySelector("main");
+    const desk = document.getElementById("desk");
+    const courses = [...document.querySelectorAll(".card")];
+    function route() {
+      const course = courses.find((link) => link.hash === location.hash);
+      home.hidden = Boolean(course);
+      for (const link of document.querySelectorAll("nav a")) {
+        if (link.hash === (course?.hash || ""))
+          link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+      for (const frame of desk.children) frame.hidden = true;
+      document.title = "温习室 · 期末复习";
+      if (course) {
+        const title = course.querySelector("h2").textContent;
+        document.title = title + " · 温习室";
+        let frame = document.getElementById(course.hash.slice(1));
+        if (!frame) {
+          frame = document.createElement("iframe");
+          frame.id = course.hash.slice(1);
+          frame.title = title;
+          frame.src = new URL(
+            course.dataset.url,
+            "https://mcgill-liu.github.io",
+          );
+          desk.append(frame);
+        }
+        frame.hidden = false;
+      }
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", route);
+    route();
+  </script>
+</html>
