@@ -190,9 +190,8 @@ function App() {
             <span>
               <BookOpen size={23} />
             </span>
-            温习室
+            面向对象系统分析与设计
           </div>
-          <strong>面向对象系统分析与设计</strong>
         </div>
       </header>
       <main>
