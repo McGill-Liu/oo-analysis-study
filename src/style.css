@@ -616,7 +616,8 @@ textarea {
     width: 36%;
   }
 }
-.primary, .brand span {
+.primary,
+.brand span {
   background: linear-gradient(120deg, #654bdf, #4954cd);
   box-shadow: 0 4px 12px #5040bd22;
 }
@@ -711,5 +712,118 @@ summary {
   .hero img {
     bottom: 58px;
     max-width: 149px;
+  }
+}
+.reader h1 {
+  font-size: 29px;
+  margin-top: 5px;
+}
+.reader .panel {
+  padding: 36px 48px;
+}
+.reader .panel p,
+.reader .example {
+  line-height: 2.05;
+  font-size: 17px;
+}
+.reader details {
+  padding: 13px 18px;
+  background: #f6f6fc;
+  border-radius: 12px;
+}
+.reader details button {
+  margin-top: 12px;
+  text-align: left;
+}
+.part {
+  margin-top: 34px;
+  scroll-margin-top: 24px;
+}
+.part h2 span {
+  color: var(--accent);
+  font-size: 17px;
+}
+.example {
+  border-left: 3px solid #beb7fa;
+  padding: 0 0 0 16px;
+  color: #515370;
+}
+.example b,
+.reader small {
+  color: var(--accent);
+}
+.relation {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.pager {
+  position: sticky;
+  top: 6px;
+  z-index: 2;
+  background: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #3838750a;
+  padding: 9px 13px;
+}
+.pager button {
+  color: var(--accent);
+  gap: 3px;
+  padding: 6px;
+}
+.pager button:disabled,
+.reader button:disabled {
+  opacity: 0.35;
+}
+select {
+  font: inherit;
+  font-size: 15px;
+  background: #f0edff;
+  border: 0;
+  color: #493ca5;
+  border-radius: 9px;
+  padding: 9px;
+  cursor: pointer;
+}
+.study .panel {
+  margin-top: 12px;
+}
+.study input,
+.study textarea {
+  scroll-margin-top: 95px;
+}
+@media (max-width: 650px) {
+  .reader .panel {
+    padding: 22px 17px;
+  }
+  .reader .panel p,
+  .reader .example {
+    font-size: 16px;
+  }
+  .reader h1 {
+    font-size: 24px;
+  }
+  .relation {
+    display: block;
+  }
+  .relation span {
+    display: block;
+  }
+  .pager {
+    padding: 7px 5px;
+    font-size: 14px;
+  }
+  .pager select {
+    font-size: 14px;
+    padding: 8px 3px;
+  }
+  .study > .spread small {
+    font-size: 11px;
   }
 }

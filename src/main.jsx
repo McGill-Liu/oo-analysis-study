@@ -17,12 +17,12 @@ import {
   GraduationCap,
   Shuffle,
   ChevronLeft,
-  Lightbulb,
   Target,
   Flag,
   Layers,
 } from "lucide-react";
 import { Q, groups, path, types, flows, remarks } from "./data";
+import Reader from "./Reader";
 import art from "./art.svg";
 import "./style.css";
 const nav = ["学习首页", "作业题库", "错题本", "我的收藏"],
@@ -151,19 +151,37 @@ function App() {
     S("");
     window.scrollTo(0, 0);
   }
-  function start(list, j = 0, learn = true, test = false) {
-    R({ list, j, learn, test, score: 0, guided: learn });
+  function open(g) {
+    go(0, g);
+    save({ chapter: groups.indexOf(g) });
+  }
+  function start(list, j = 0, test = false) {
+    R({ list, j, test, answers: {} });
     window.scrollTo(0, 0);
   }
-  const list = (group?.items || Q).filter(
+  function move(j) {
+    R((r) => ({ ...r, j }));
+    window.scrollTo(0, 0);
+  }
+  function update(patch) {
+    R((r) => ({
+      ...r,
+      answers: { ...r.answers, [q.i]: { ...r.answers[q.i], ...patch } },
+    }));
+  }
+  const answers = Object.values(run?.answers || {});
+  const count = answers.filter((a) => a.pass != null).length;
+  const score = answers.filter((a) => a.pass).length;
+  const list = Q.filter(
     (q) =>
+      (!group || q.group === group) &&
       (tab === 2 ? bad(q) : tab === 3 ? star(q) : true) &&
       (!type || q.type === type) &&
       (q.t + q.lesson.title + q.n).toLowerCase().includes(query.toLowerCase()),
   );
   const q = run?.list[run.j];
   function flash(a) {
-    start(a, 0, false, "flash");
+    start(a, 0, "flash");
   }
   function random() {
     let a = Q.slice(0, 117);
@@ -171,7 +189,7 @@ function App() {
       let j = Math.floor(Math.random() * (i + 1));
       [a[i], a[j]] = [a[j], a[i]];
     }
-    start(a.slice(0, 10), 0, false, true);
+    start(a.slice(0, 10), 0, true);
   }
   return (
     <>
@@ -208,48 +226,111 @@ function App() {
         {run ? (
           <div className="study">
             <div className="spread">
-              <button onClick={() => R(null)}>
+              <button
+                onClick={() => {
+                  R(null);
+                  window.scrollTo(0, 0);
+                }}
+              >
                 <ChevronLeft size={18} />
-                返回{group?.name || nav[tab]}
+                返回{!tab && group ? "章节讲义" : nav[tab]}
               </button>
               <small>
                 {run.test === "flash"
                   ? "答案速背"
                   : run.test
                     ? "随机测验"
-                    : q?.group.name}
-                　{Math.min(run.j + 1, run.list.length)} / {run.list.length}
+                    : group?.name || "作业练习"}{" "}
+                · 已完成 {count}/{run.list.length}
               </small>
             </div>
             {q ? (
-              <Card
-                key={q.i}
-                {...{ q, run, star, save }}
-                advance={(pass) => {
-                  R({
-                    ...run,
-                    learn:
-                      run.guided && q.lesson !== run.list[run.j + 1]?.lesson,
-                    j: run.j + 1,
-                    score: run.score + Number(pass),
-                  });
-                  window.scrollTo(0, 0);
-                }}
-              />
+              <>
+                <div className="pager">
+                  <button disabled={!run.j} onClick={() => move(run.j - 1)}>
+                    <ChevronLeft size={17} />
+                    上一题
+                  </button>
+                  <select
+                    aria-label="跳转题号"
+                    value={run.j}
+                    onChange={(e) => move(Number(e.target.value))}
+                  >
+                    {run.list.map((item, j) => (
+                      <option key={item.i} value={j}>
+                        {j + 1} / {run.list.length}{" "}
+                        {run.answers[item.i]?.pass == null
+                          ? ""
+                          : run.answers[item.i].pass
+                            ? "✓"
+                            : "×"}
+                      </option>
+                    ))}
+                  </select>
+                  {run.j + 1 < run.list.length ? (
+                    <button onClick={() => move(run.j + 1)}>
+                      下一题
+                      <ChevronRight size={17} />
+                    </button>
+                  ) : (
+                    <button onClick={() => move(run.list.length)}>
+                      查看结果
+                    </button>
+                  )}
+                </div>
+                <Card
+                  key={q.i}
+                  {...{ q, run, star, save, update }}
+                  answer={run.answers[q.i] || {}}
+                  advance={() => move(run.j + 1)}
+                />
+              </>
             ) : (
               <section className="panel">
-                <h2>本轮完成</h2>
+                <h2>本轮结果</h2>
                 <p>
-                  共 {run.list.length} 题，
-                  {run.test === "flash" ? "记住" : "答对"} {run.score}{" "}
-                  题。未掌握的题可以在错题本重练。
+                  共 {run.list.length} 题　
+                  {run.test === "flash" ? "记住" : "答对"} {score} 题　未掌握{" "}
+                  {count - score} 题　未完成 {run.list.length - count} 题
                 </p>
-                <button className="primary" onClick={() => go(2)}>
-                  查看错题本
-                </button>
+                <div className="actions">
+                  {count < run.list.length && (
+                    <button
+                      className="primary"
+                      onClick={() =>
+                        move(
+                          run.list.findIndex(
+                            (item) => run.answers[item.i]?.pass == null,
+                          ),
+                        )
+                      }
+                    >
+                      继续未完成的题
+                    </button>
+                  )}
+                  <button onClick={() => move(run.list.length - 1)}>
+                    返回最后一题
+                  </button>
+                  <button onClick={() => go(2)}>查看错题本</button>
+                  {!tab && group && groups.indexOf(group) < 5 && (
+                    <button
+                      onClick={() => open(groups[groups.indexOf(group) + 1])}
+                    >
+                      学习下一章
+                    </button>
+                  )}
+                </div>
               </section>
             )}
           </div>
+        ) : !tab && group ? (
+          <Reader
+            key={group.name}
+            group={group}
+            open={open}
+            home={() => go(0)}
+            practice={() => start(group.items)}
+          />
         ) : !tab ? (
           <>
             <div className="hero">
@@ -263,9 +344,11 @@ function App() {
                 <div className="heroBtns">
                   <button
                     className="primary"
-                    onClick={() => start(path, path.indexOf(next))}
+                    onClick={() => open(groups[db.chapter] || next.group)}
                   >
-                    {done + wrong ? "继续学习" : "开始学习"}
+                    {db.chapter != null || done + wrong
+                      ? "继续学习"
+                      : "开始学习"}
                     <ArrowRight size={19} />
                   </button>
                   <button
@@ -304,7 +387,7 @@ function App() {
                     <button
                       className={"chapter c" + i}
                       key={i}
-                      onClick={() => go(1, g)}
+                      onClick={() => open(g)}
                     >
                       <span className="icon">
                         <I size={26} />
@@ -365,7 +448,7 @@ function App() {
                 <section>
                   <h3>复习建议</h3>
                   <p>
-                    先看讲解，再合上提示独立作答。考前重点重做错题，并在纸上默画四道活动图。
+                    通读一章讲义，再到章末集中练习。考前重点重做错题，并在纸上默画四道活动图。
                   </p>
                 </section>
               </aside>
@@ -387,6 +470,21 @@ function App() {
                 onChange={(e) => S(e.target.value)}
               />
             </div>
+            {tab === 1 && (
+              <select
+                className="filterGroup"
+                aria-label="筛选章节"
+                value={groups.indexOf(group)}
+                onChange={(e) => G(groups[e.target.value] || null)}
+              >
+                <option value="-1">全部章节</option>
+                {groups.map((g, i) => (
+                  <option key={i} value={i}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
+            )}
             <div className="tabs">
               {["", ...types].map((t) => (
                 <button
@@ -401,12 +499,9 @@ function App() {
             {!!list.length && (
               <div className="actions">
                 <button className="primary" onClick={() => start(list)}>
-                  按顺序学
+                  开始练习
                 </button>
                 <button onClick={() => flash(list)}>答案速背</button>
-                <button onClick={() => start(list, 0, false)}>
-                  直接练习 <ArrowRight size={16} />
-                </button>
               </div>
             )}
             {!list.length && (
@@ -444,12 +539,11 @@ const tag = (q) =>
   " " +
   (q.n === "•" ? "（未编号）" : q.n) +
   (q.o ? "　#" + num(q.i + 1) : "");
-function Card({ q, run, star, save, advance }) {
-  const [learn, L] = useState(run.learn),
-    [v, V] = useState(q.o ? "" : []),
-    [show, H] = useState(false),
-    [pass, P] = useState(null);
-  const { title, body, example, tip } = q.lesson;
+function Card({ q, run, star, save, answer, update, advance }) {
+  const { v = q.o || !q.a ? "" : [], show = false, pass = null } = answer;
+  const H = (show) => update({ show }),
+    V = (v) => update({ v }),
+    P = (pass) => update({ pass });
   if (run.test === "flash")
     return (
       <section className="panel">
@@ -503,12 +597,9 @@ function Card({ q, run, star, save, advance }) {
                 没记住，加入错题本
               </button>
             </div>
-            <details>
-              <summary>展开知识点和例子</summary>
-              <p>{body}</p>
-              {example}
-              <p>{tip}</p>
-            </details>
+            {pass !== null && (
+              <small>已标记为{pass ? "记住了" : "没记住"}</small>
+            )}
           </>
         )}
       </section>
@@ -534,137 +625,96 @@ function Card({ q, run, star, save, advance }) {
           <Bookmark fill={star(q) ? "#ffcb59" : "none"} />
         </button>
       </div>
-      {learn ? (
-        <>
-          <h2>{title}</h2>
-          <p>{body}</p>
-          <article>
-            <h3>
-              <Lightbulb size={20} />
-              举个例子
-            </h3>
-            {example}
-          </article>
-          <h3>答题要点</h3>
-          <p>{tip}</p>
+      <h3 className="stem">{q.t}</h3>
+      {q.pic && <img className="pic" src={q.pic} />}
+      {q.o ? (
+        q.o.map((o, i) => (
+          <button
+            disabled={show}
+            className={
+              "option " +
+              (show && letters[i] === q.a
+                ? "good"
+                : v === letters[i]
+                  ? show
+                    ? "bad"
+                    : "picked"
+                  : "")
+            }
+            key={i}
+            onClick={() => V(letters[i])}
+          >
+            <b>{letters[i]}</b>
+            {o}
+          </button>
+        ))
+      ) : q.a ? (
+        q.a.map((a, i) => (
+          <input
+            key={i}
+            disabled={show}
+            placeholder={"第 " + (i + 1) + " 空"}
+            value={v[i] || ""}
+            onChange={(e) => {
+              let x = [...v];
+              x[i] = e.target.value;
+              V(x);
+            }}
+          />
+        ))
+      ) : (
+        <textarea
+          disabled={show}
+          placeholder="写下你的答案，画图题请先在纸上作图，再对照参考答案自评。"
+          value={v}
+          onChange={(e) => V(e.target.value)}
+        />
+      )}
+      {!show ? (
+        <div className="actions">
           <button
             className="primary"
-            onClick={() => {
-              L(false);
-              window.scrollTo(0, 0);
-            }}
+            disabled={!!q.a && (q.o ? !v : q.a.some((_, i) => !v[i]?.trim()))}
+            onClick={submit}
           >
-            做作业原题 <ArrowRight size={18} />
+            {q.a ? "提交答案" : "对照参考答案"}
           </button>
-        </>
+        </div>
       ) : (
         <>
-          <h3 className="stem">{q.t}</h3>
-          {q.pic && <img className="pic" src={q.pic} />}
-          {q.o ? (
-            q.o.map((o, i) => (
-              <button
-                disabled={show}
-                className={
-                  "option " +
-                  (show && letters[i] === q.a
-                    ? "good"
-                    : v === letters[i]
-                      ? show
-                        ? "bad"
-                        : "picked"
-                      : "")
-                }
-                key={i}
-                onClick={() => V(letters[i])}
-              >
-                <b>{letters[i]}</b>
-                {o}
-              </button>
-            ))
-          ) : q.a ? (
-            q.a.map((a, i) => (
-              <input
-                key={i}
-                disabled={show}
-                placeholder={"第 " + (i + 1) + " 空"}
-                value={v[i] || ""}
-                onChange={(e) => {
-                  let x = [...v];
-                  x[i] = e.target.value;
-                  V(x);
-                }}
-              />
-            ))
-          ) : (
-            <textarea
-              disabled={show}
-              placeholder="写下你的答案，画图题请先在纸上作图，再对照参考答案自评。"
-              value={v}
-              onChange={(e) => V(e.target.value)}
-            />
-          )}
-          {!show ? (
+          <article>
+            <h3>
+              {q.a
+                ? (pass ? "回答正确" : "再复习一下") +
+                  " · 文档答案 " +
+                  (q.o
+                    ? q.a + "　" + q.o[letters.indexOf(q.a)]
+                    : q.a.join(" / "))
+                : "参考答案 · 自评"}
+            </h3>
+            {q.i < 142 && !Array.isArray(q.a) && <strong>{q.quick}</strong>}
+            <br />
+            {q.i >= 142 && <Flow i={q.i - 142} />}{" "}
+            {q.alt && (
+              <p>
+                补充辨析（不影响评分）　
+                {q.i === 43
+                  ? "顺序图能表达用例场景的消息时序，架构通常用结构图描述。从常见用法看 A 更值得质疑。"
+                  : "按常见 UML 定义更接近 " +
+                    q.alt +
+                    "，考试练习仍按文档判分。"}
+              </p>
+            )}
+          </article>
+          {pass === null ? (
             <div className="actions">
-              <button
-                className="primary"
-                disabled={
-                  !!q.a && (q.o ? !v : q.a.some((_, i) => !v[i]?.trim()))
-                }
-                onClick={submit}
-              >
-                {q.a ? "提交答案" : "对照参考答案"}
+              <button className="primary" onClick={() => mark(true)}>
+                已掌握
               </button>
-              {!run.test && <button onClick={() => L(true)}>查看讲解</button>}
+              <button onClick={() => mark(false)}>加入错题本</button>
             </div>
           ) : (
-            <>
-              <article>
-                <h3>
-                  {q.a
-                    ? (pass ? "回答正确" : "再复习一下") +
-                      " · 文档答案 " +
-                      (q.o
-                        ? q.a + "　" + q.o[letters.indexOf(q.a)]
-                        : q.a.join(" / "))
-                    : "参考答案 · 自评"}
-                </h3>
-                {q.i < 142 && <strong>{q.quick}</strong>}
-                <br />
-                {q.i >= 142 ? (
-                  <Flow i={q.i - 142} />
-                ) : (
-                  <>
-                    {body}
-                    <p>{example}</p>
-                    {tip}
-                  </>
-                )}
-                {q.alt && (
-                  <p>
-                    补充辨析（不影响评分）　
-                    {q.i === 43
-                      ? "顺序图能表达用例场景的消息时序，架构通常用结构图描述。从常见用法看 A 更值得质疑。"
-                      : "按常见 UML 定义更接近 " +
-                        q.alt +
-                        "，考试练习仍按文档判分。"}
-                  </p>
-                )}
-              </article>
-              {pass === null ? (
-                <div className="actions">
-                  <button className="primary" onClick={() => mark(true)}>
-                    已掌握
-                  </button>
-                  <button onClick={() => mark(false)}>加入错题本</button>
-                </div>
-              ) : (
-                <button className="primary" onClick={() => advance(pass)}>
-                  {run.j === run.list.length - 1 ? "查看本轮结果" : "下一题"}
-                  <ArrowRight size={17} />
-                </button>
-              )}
-            </>
+            <small>{!q.a && (pass ? "已掌握" : "已加入错题本")}</small>
           )}
         </>
       )}
