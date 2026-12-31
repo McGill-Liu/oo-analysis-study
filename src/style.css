@@ -251,8 +251,6 @@ button:disabled {
   border-color: currentColor;
 }
 aside {
-  position: sticky;
-  top: 12px;
   padding: 20px;
 }
 .legend {
@@ -276,10 +274,8 @@ aside {
 .legend span:nth-child(2):before {
   background: #e05562;
 }
-.numbers {
-  max-height: calc(100dvh - 168px);
-  overflow: auto;
-  overscroll-behavior: contain;
+.numbers,
+.savedList {
   padding: 0 4px 4px;
 }
 .type {
@@ -384,15 +380,11 @@ button.missed[aria-pressed="true"],
   }
   aside {
     display: none;
-    position: static;
     order: -1;
     width: 100%;
   }
   aside.expanded {
     display: block;
-  }
-  .numbers {
-    max-height: 55dvh;
   }
   .panel {
     width: 100%;
@@ -464,15 +456,6 @@ button.missed[aria-pressed="true"],
   color: #915900;
   border-color: #ebc174;
 }
-aside.expanded,
-aside {
-  max-height: calc(100dvh - 24px);
-  flex-direction: column;
-}
-.numbers {
-  min-height: 100px;
-  max-height: none;
-}
 .favorites {
   border-top: 1px solid var(--border);
   margin-top: 15px;
@@ -482,11 +465,6 @@ aside {
   margin: 10px 0 0;
   font-size: 14px;
   color: #61717b;
-}
-.savedList {
-  max-height: min(25dvh, 230px);
-  overflow: auto;
-  padding: 0 4px 4px;
 }
 .savedList:empty {
   display: none;
@@ -505,19 +483,7 @@ aside {
 .grid .missed svg {
   color: white;
 }
-@media (min-width: 761px) {
-  aside {
-    display: flex;
-  }
-}
 @media (max-width: 760px) {
-  aside.expanded {
-    display: flex;
-    max-height: none;
-  }
-  .numbers {
-    max-height: 42dvh;
-  }
   .tools small {
     font-size: 12px;
   }
@@ -530,11 +496,4 @@ aside {
   .panel .spread {
     flex-wrap: wrap;
   }
-}
-aside > :not(.numbers) {
-  flex-shrink: 0;
-}
-@media (max-height: 470px) {
-  aside { position: static; max-height: none; }
-  .numbers { max-height: 60dvh; }
 }

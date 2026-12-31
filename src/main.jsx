@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BookOpen,
@@ -147,7 +147,6 @@ function App() {
   const [answers, setAnswers] = useState({});
   const [failed, setFailed] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const sidebar = useRef(null);
   const q = Q[index];
   const number = sections
     .find((section) => section.type === q.type)
@@ -180,20 +179,6 @@ function App() {
     save({ current: i });
     window.scrollTo(0, 0);
   }
-  useEffect(() => {
-    const panel = sidebar.current;
-    const active = panel.querySelector("[aria-current]");
-    if (
-      active.getBoundingClientRect().top < panel.getBoundingClientRect().top ||
-      active.getBoundingClientRect().bottom >
-        panel.getBoundingClientRect().bottom
-    ) {
-      panel.scrollTop +=
-        active.getBoundingClientRect().top -
-        panel.getBoundingClientRect().top -
-        panel.clientHeight / 2;
-    }
-  }, [index, expanded]);
   function update(patch) {
     setAnswers((prev) => ({ ...prev, [index]: { ...prev[index], ...patch } }));
   }
@@ -289,7 +274,7 @@ function App() {
               <span>不会 {missed}</span>
               <span>未标记 {Q.length - known - missed}</span>
             </div>
-            <div ref={sidebar} className="numbers">
+            <div className="numbers">
               {sections.map(({ type, items }) => (
                 <div className="block" key={type}>
                   <div className="type">
