@@ -1,5 +1,5 @@
 import qs from "./questions.json";
-import raw from "./course.txt?raw";
+
 const images = Object.values(
   import.meta.glob("./images/*", {
     eager: true,
@@ -7,8 +7,7 @@ const images = Object.values(
     import: "default",
   }),
 );
-export const types = ["单选题", "填空题", "简答题", "综合设计题"],
-  groups = [];
+export const types = ["单选题", "填空题", "简答题", "综合设计题"];
 export const Q = qs.map((q, i) => ({
   ...q,
   i,
@@ -16,27 +15,6 @@ export const Q = qs.map((q, i) => ({
   pic: images[{ 14: 0, 36: 1, 39: 2, 58: 3, 59: 4, 69: 1 }[i]],
   alt: { 43: "A", 52: "B", 73: "B", 64: "B" }[i],
 }));
-for (const line of raw.trim().split("\n")) {
-  const [ids, title, body, example, tip] = line.split("|");
-  if (!title) groups.push({ name: ids, items: [], lessons: [] });
-  else {
-    const g = groups.at(-1),
-      lesson = {
-        title,
-        body,
-        example,
-        tip,
-        items: ids.split(" ").map((i) => Q[i]),
-      };
-    g.lessons.push(lesson);
-    lesson.items.forEach((q) => {
-      q.lesson = lesson;
-      q.group = g;
-      g.items.push(q);
-    });
-  }
-}
-export const path = groups.flatMap((g) => g.items);
 export const flows = [
   [
     "图书管理/登记新书/查询图书/注销图书",
