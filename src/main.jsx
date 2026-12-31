@@ -74,10 +74,10 @@ function Flow({ i }) {
               refY="3"
               orient="auto"
             >
-              <path fill="#52469c" d="M0 0L6 3L0 6Z" />
+              <path fill="#286587" d="M0 0L6 3L0 6Z" />
             </marker>
           </defs>
-          <circle cx="290" cy="12" r="8" fill="#322769" />
+          <circle cx="290" cy="12" r="8" fill="#163c55" />
           <path
             d={`M290 20V30M290 64V85H42M548 ${102 + 24.5 * (flows[i][0].split("/").length - 1)}V${y - 8}M536 ${y + 4}H290V${y + 30}`}
             markerEnd="url(#arr)"
@@ -93,7 +93,7 @@ function Flow({ i }) {
           />
           {rows}
           <circle cx="290" cy={y + 44} r="13" />
-          <circle cx="290" cy={y + 44} r="8" fill="#322769" />
+          <circle cx="290" cy={y + 44} r="8" fill="#163c55" />
         </svg>
       </div>
       {remarks[i]}
