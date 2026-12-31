@@ -6,10 +6,10 @@ body {
     16px/1.6 "PingFang SC",
     "Microsoft YaHei",
     sans-serif;
-  color: #203832;
-  background: #f6f8f7;
-  --green: #117655;
-  --border: #e2e9e5;
+  color: #282943;
+  background: #f9f8fb;
+  --accent: #5548cf;
+  --border: #e6e5f0;
 }
 button,
 input,
@@ -29,7 +29,7 @@ button {
   transition: 0.18s;
 }
 button:hover {
-  color: var(--green);
+  color: var(--accent);
 }
 button:disabled {
   cursor: default;
@@ -80,7 +80,7 @@ nav {
   place-items: center;
 }
 .brand span {
-  background: var(--green);
+  background: var(--accent);
   color: white;
   width: 39px;
   height: 39px;
@@ -91,8 +91,8 @@ nav {
   width: 41px;
   height: 41px;
   border-radius: 50%;
-  background: #e2f2ea;
-  color: #19765b;
+  background: #efebff;
+  color: #6251ce;
 }
 nav {
   gap: 42px;
@@ -100,13 +100,13 @@ nav {
 }
 nav button {
   height: 100%;
-  color: #65716e;
+  color: #62627b;
   position: relative;
   font-size: 15px;
 }
 nav .on {
   font-weight: 650;
-  color: var(--green);
+  color: var(--accent);
 }
 .on:after {
   content: "";
@@ -114,7 +114,7 @@ nav .on {
   bottom: 0;
   width: 94%;
   height: 3px;
-  background: var(--green);
+  background: var(--accent);
   border-radius: 8px;
 }
 main {
@@ -122,7 +122,7 @@ main {
 }
 .hero {
   border-radius: 23px;
-  background: linear-gradient(110deg, #e3f5eb, #d6f0e4);
+  background: linear-gradient(115deg, #f1eaff, #e5e5ff 49%, #d6e7ff);
   position: relative;
   overflow: hidden;
   padding: 34px 44px;
@@ -139,12 +139,12 @@ main {
 }
 label {
   gap: 6px;
-  background: #c9eada;
+  background: #ddd6ff;
   font-weight: 600;
   width: fit-content;
   padding: 4px 12px;
   border-radius: 18px;
-  color: #16674d;
+  color: #5242af;
   font-size: 13px;
 }
 h1,
@@ -156,20 +156,20 @@ p {
 h1 {
   font-size: clamp(28px, 3vw, 38px);
   letter-spacing: 1px;
-  color: #133e33;
+  color: #24214c;
   margin: 9px 0 2px;
 }
 p {
-  color: #62736d;
+  color: #64637c;
 }
 .hero p {
-  color: #4c675d;
+  color: #535276;
 }
 .primary,
 .test button {
   padding: 12px 23px;
   color: white;
-  background: var(--green);
+  background: var(--accent);
   border-radius: 11px;
   font-weight: 600;
   margin-top: 23px;
@@ -177,7 +177,7 @@ p {
 }
 .primary:hover,
 .test button:hover {
-  background: #0a6145;
+  background: #4235af;
   color: white;
 }
 .primary:disabled {
@@ -194,7 +194,7 @@ h2 {
 }
 h2 svg,
 h3 svg {
-  color: var(--green);
+  color: var(--accent);
 }
 h3 {
   gap: 8px;
@@ -206,7 +206,7 @@ h3 {
 small,
 footer {
   font-size: 14px;
-  color: #74837e;
+  color: #6c6b84;
 }
 section,
 .chapter,
@@ -214,7 +214,7 @@ section,
   background: white;
   border: 1px solid var(--border);
   border-radius: 17px;
-  box-shadow: 0 3px 5px #193c3103;
+  box-shadow: 0 3px 5px #312b6b07;
 }
 .chapter,
 .row {
@@ -227,15 +227,15 @@ section,
 }
 .chapter:hover,
 .row:hover {
-  border-color: #81bcaa;
+  border-color: #aea6ef;
   transform: translateY(-2px);
 }
 .icon {
   width: 54px;
   height: 54px;
   border-radius: 15px;
-  background: #def3e8;
-  color: #18825e;
+  background: #eeeaff;
+  color: #6652d8;
 }
 .c1 .icon {
   background: #e5efff;
@@ -246,8 +246,8 @@ section,
   color: #c58120;
 }
 .c3 .icon {
-  background: #eeeaff;
-  color: #815fc6;
+  background: #ffeaf6;
+  color: #bf568e;
 }
 .c4 .icon {
   background: #ffebe3;
@@ -262,7 +262,7 @@ section,
 }
 .chapter > svg,
 .row > svg {
-  color: #8d9c96;
+  color: #9695af;
 }
 .meter {
   margin-left: auto;
@@ -270,7 +270,7 @@ section,
   text-align: right;
 }
 .meter div {
-  background: #edf1ef;
+  background: #eeedf6;
   height: 6px;
   border-radius: 8px;
   margin-top: 6px;
@@ -278,7 +278,7 @@ section,
 .meter b {
   display: block;
   height: 100%;
-  background: #24946a;
+  background: #7567ed;
   border-radius: 8px;
 }
 section {
@@ -303,7 +303,7 @@ aside svg {
 .ring {
   width: 120px;
   height: 120px;
-  background: conic-gradient(var(--green) var(--p), #edf2ef 0);
+  background: conic-gradient(var(--accent) var(--p), #edecf6 0);
 }
 .ring div {
   text-align: center;
@@ -333,13 +333,13 @@ footer {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #23996e;
+  background: #7060ec;
 }
 .dot1:before {
   background: #efac44;
 }
 .dot2:before {
-  background: #d4ded9;
+  background: #dcdcec;
 }
 footer {
   border-top: 1px solid var(--border);
@@ -352,8 +352,8 @@ aside p {
   line-height: 1.8;
 }
 .test button {
-  background: #e5f5ec;
-  color: var(--green);
+  background: #eeebff;
+  color: var(--accent);
   width: 100%;
   margin-top: 16px;
   padding: 10px;
@@ -378,15 +378,15 @@ aside p {
 article {
   line-height: 1.95;
   white-space: pre-line;
-  color: #334b43;
+  color: #363650;
 }
 .panel article {
   padding: 20px;
   border-radius: 14px;
-  background: #eff8f3;
+  background: #f3f1ff;
 }
 .panel article h3 {
-  color: #126749;
+  color: #4c3eb1;
   margin-bottom: 8px;
 }
 .option,
@@ -394,7 +394,7 @@ input,
 textarea {
   width: 100%;
   padding: 14px;
-  border: 1px solid #dce4e0;
+  border: 1px solid #e0dfed;
   border-radius: 12px;
   background: white;
   margin: 6px 0;
@@ -404,11 +404,15 @@ textarea {
 }
 .option:not(:disabled):hover,
 .picked,
-.good,
 .active {
-  background: #e1f6ea;
-  border-color: #319775;
-  color: #13734e;
+  background: #edeaff;
+  border-color: #7664db;
+  color: #5140b9;
+}
+.good {
+  background: #e3f8f0;
+  color: #11664f;
+  border-color: #49ac8e;
 }
 .bad {
   background: #ffefea;
@@ -452,19 +456,19 @@ textarea {
 .flow svg {
   min-width: 530px;
   width: 100%;
-  stroke: #216451;
+  stroke: #52469c;
   stroke-width: 1.6;
   fill: none;
 }
 .flow text {
-  fill: #183e34;
+  fill: #292648;
   stroke: none;
   text-anchor: middle;
   font-size: 14px;
 }
 .flow rect,
 .flow polygon {
-  fill: #e6f6ee;
+  fill: #eeebff;
 }
 @media (max-width: 950px) {
   .columns {
@@ -612,6 +616,10 @@ textarea {
     width: 36%;
   }
 }
+.primary, .brand span {
+  background: linear-gradient(120deg, #654bdf, #4954cd);
+  box-shadow: 0 4px 12px #5040bd22;
+}
 .heroBtns {
   display: flex;
   gap: 12px;
@@ -623,9 +631,9 @@ textarea {
 }
 .secondary {
   background: #ffffffbf;
-  color: #166349;
+  color: #493ca5;
   padding: 11px 17px;
-  border: 1px solid #bedfcd;
+  border: 1px solid #d4cff8;
   border-radius: 11px;
   font-weight: 600;
 }
@@ -639,7 +647,7 @@ textarea {
 }
 summary {
   cursor: pointer;
-  color: #13734e;
+  color: #5140b9;
 }
 @media (max-width: 950px) {
   .secondary {
