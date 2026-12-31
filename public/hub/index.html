@@ -165,6 +165,22 @@
     [hidden] {
       display: none;
     }
+    @media (min-width: 1000px) {
+      .grid {grid-template-columns: repeat(4, minmax(0, 1fr)); gap:16px}
+      .copy {padding:18px}
+      h2 {font-size:19px}
+      .copy p {margin-bottom:18px;line-height:1.65}
+      .cover {height:clamp(140px, 22vh, 195px)}
+      .cover svg {width:80%;height:90%;max-height:165px}
+      main {padding:clamp(26px, 5vh, 64px) 0}
+    }
+    @media (max-width: 999px) {
+      .card {flex-direction:row}
+      .cover {height:auto;width:30%;flex:none}
+      .cover svg {width:94%}
+      .copy {padding:16px}
+      .copy p {margin-bottom:12px}
+    }
     @media (max-width: 850px) {
       .grid {
         grid-template-columns: 1fr;
@@ -287,7 +303,16 @@
       body.reading .brand {display:none}
       nav {gap:2px}
       nav a, #refresh {padding:7px 4px;font-size:12px;white-space:nowrap}
-      body:not(.reading) nav {display:none}
+      body:not(.reading) .bar {height:auto;flex-direction:column;padding:10px 0 6px;gap:5px}
+      body:not(.reading) nav {width:100%;justify-content:space-evenly}
+      body:not(.reading) nav a:first-child {display:none}
+      body:not(.reading) nav a {font-size:14px}
+      main {padding:16px 0}
+      .grid {margin-top:15px;gap:12px}
+      .cover svg {height:100px}
+      .copy {padding:12px}
+      .copy p {line-height:1.5;margin-bottom:9px}
+      .bottom {padding-top:6px}
       body.reading nav {width:100%;justify-content:space-between}
     }
   </style>
@@ -320,7 +345,7 @@
     </div>
   </header>
   <main>
-    <small>期末复习</small>
+    <small>期末复习 · 四门课程</small>
     <h1>今天想复习哪门课？</h1>
     <p>选一门课开始学习，随时可以从顶部切换。</p>
     <div class="grid">
