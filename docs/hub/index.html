@@ -162,6 +162,23 @@
       width: 100%;
       height: calc(100dvh - 69px);
     }
+    #desk {position:relative;min-height:calc(100dvh - 69px)}
+    #desk:empty {display:none}
+    #course-loading {
+      position:absolute;inset:0;z-index:1;
+      display:grid;place-content:center;justify-items:center;gap:14px;
+      background:#f8f8fd;color:#5140c3;font-size:16px;
+    }
+    #course-loading[hidden] {display:none}
+    .loading-spinner {
+      width:36px;height:36px;border:3px solid #ddd8fa;
+      border-top-color:#604fdd;border-radius:50%;
+      animation:spin .75s linear infinite;
+    }
+    @keyframes spin {to {transform:rotate(360deg)}}
+    @media (prefers-reduced-motion:reduce) {
+      .loading-spinner {animation:none;border-top-color:#604fdd}
+    }
     [hidden] {
       display: none;
     }
@@ -540,10 +557,14 @@
       </a>
     </div>
   </main>
-  <div id="desk"></div>
+  <div id="desk" hidden><div id="course-loading" role="status" aria-live="polite" hidden>
+    <span class="loading-spinner" aria-hidden="true"></span>
+    <span>课程加载中…</span>
+  </div></div>
   <script>
     const home = document.querySelector("main");
     const desk = document.getElementById("desk");
+    const loading = document.getElementById("course-loading");
     const courses = [...document.querySelectorAll(".card")];
     const refresh = document.getElementById("refresh");
     const versions = new Map();
@@ -581,7 +602,8 @@
     function loadCourse(frame, course) {
       const url = new URL(course.dataset.url, "https://mcgill-liu.github.io");
       url.searchParams.set("load", Date.now());
-      versions.set(frame, {});
+      versions.set(frame, { loaded: false });
+      if (current === frame) loading.hidden = false;
       frame.src = url.href;
       displayRefresh();
       check(frame);
@@ -596,6 +618,7 @@
     function route() {
       const course = courses.find((link) => link.hash === location.hash);
       home.hidden = Boolean(course);
+      desk.hidden = !course;
       document.body.classList.toggle("reading", Boolean(course));
       current = null;
       for (const link of document.querySelectorAll("nav a")) {
@@ -603,7 +626,8 @@
           link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
       }
-      for (const frame of desk.children) frame.hidden = true;
+      for (const frame of desk.querySelectorAll("iframe")) frame.hidden = true;
+      loading.hidden = true;
       document.title = "温习室 · 期末复习";
       if (course) {
         const title = course.querySelector("h2").textContent;
@@ -613,12 +637,17 @@
           frame = document.createElement("iframe");
           frame.id = course.hash.slice(1);
           frame.title = title;
+          frame.addEventListener("load", () => {
+            versions.get(frame).loaded = true;
+            if (current === frame) loading.hidden = true;
+          });
           desk.append(frame);
         }
         current = frame;
         if (!versions.has(frame)) loadCourse(frame, course);
         else check(frame);
         frame.hidden = false;
+        loading.hidden = Boolean(versions.get(frame)?.loaded);
       }
       displayRefresh();
       window.scrollTo(0, 0);
