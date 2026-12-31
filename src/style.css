@@ -692,3 +692,16 @@ summary {
     display: none;
   }
 }
+.hero .heroBtns button {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .hero .heroBtns button {
+    padding: 10px 8px;
+    font-size: 13px;
+  }
+  .hero img {
+    bottom: 58px;
+    max-width: 149px;
+  }
+}

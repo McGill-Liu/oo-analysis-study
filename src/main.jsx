@@ -16,16 +16,11 @@ import {
   PenTool,
   GraduationCap,
   Shuffle,
-  Search,
   ChevronLeft,
-  Check,
   Lightbulb,
   Target,
-  NotebookPen,
   Flag,
-  CloudOff,
   Layers,
-  RotateCcw,
 } from "lucide-react";
 import { Q, groups, path, types, flows, remarks } from "./data";
 import art from "./art.svg";
@@ -52,7 +47,7 @@ function Flow({ i }) {
     y += h + 33;
     return (
       <g key={name}>
-        <path d={`M30 ${mid}H194M510 ${mid}H548`} />
+        <path markerEnd="url(#arr)" d={`M30 97V${mid}H194M510 ${mid}H548`} />
         <text x="111" y={mid - 11}>
           [{name}]
         </text>
@@ -103,7 +98,7 @@ function Flow({ i }) {
           </defs>
           <circle cx="290" cy="12" r="8" fill="#174d40" />
           <path
-            d={`M290 20V30M290 64V85H42M30 97V${y - 8}M548 100V${y - 8}M536 ${y + 4}H290V${y + 30}`}
+            d={`M290 20V30M290 64V85H42M548 ${102 + 24.5 * (flows[i][0].split("/").length - 1)}V${y - 8}M536 ${y + 4}H290V${y + 30}`}
             markerEnd="url(#arr)"
           />
           <rect x="210" y="30" width="160" height="34" rx="12" />
@@ -157,7 +152,7 @@ function App() {
     window.scrollTo(0, 0);
   }
   function start(list, j = 0, learn = true, test = false) {
-    R({ list, j, learn, test, score: 0 });
+    R({ list, j, learn, test, score: 0, guided: learn });
     window.scrollTo(0, 0);
   }
   const list = (group?.items || Q).filter(
@@ -231,7 +226,13 @@ function App() {
                 key={q.i}
                 {...{ q, run, star, save }}
                 advance={(pass) => {
-                  R({ ...run, j: run.j + 1, score: run.score + Number(pass) });
+                  R({
+                    ...run,
+                    learn:
+                      run.guided && q.lesson !== run.list[run.j + 1]?.lesson,
+                    j: run.j + 1,
+                    score: run.score + Number(pass),
+                  });
                   window.scrollTo(0, 0);
                 }}
               />
