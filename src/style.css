@@ -444,3 +444,97 @@ button.missed[aria-pressed="true"],
     padding: 15px 0;
   }
 }
+.tools,
+.favorites h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.favorite {
+  gap: 5px;
+  font-size: 14px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: #516475;
+}
+.favorite:hover,
+.favorite[aria-pressed="true"] {
+  background: #fff5dd;
+  color: #915900;
+  border-color: #ebc174;
+}
+aside.expanded,
+aside {
+  max-height: calc(100dvh - 24px);
+  flex-direction: column;
+}
+.numbers {
+  min-height: 100px;
+  max-height: none;
+}
+.favorites {
+  border-top: 1px solid var(--border);
+  margin-top: 15px;
+  padding-top: 14px;
+}
+.favorites p {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: #61717b;
+}
+.savedList {
+  max-height: min(25dvh, 230px);
+  overflow: auto;
+  padding: 0 4px 4px;
+}
+.savedList:empty {
+  display: none;
+}
+.grid button {
+  position: relative;
+}
+.grid svg {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  color: #965b00;
+  fill: #ffce59;
+}
+.grid .known svg,
+.grid .missed svg {
+  color: white;
+}
+@media (min-width: 761px) {
+  aside {
+    display: flex;
+  }
+}
+@media (max-width: 760px) {
+  aside.expanded {
+    display: flex;
+    max-height: none;
+  }
+  .numbers {
+    max-height: 42dvh;
+  }
+  .tools small {
+    font-size: 12px;
+  }
+  .tools {
+    gap: 5px;
+  }
+  .favorite {
+    padding: 5px;
+  }
+  .panel .spread {
+    flex-wrap: wrap;
+  }
+}
+aside > :not(.numbers) {
+  flex-shrink: 0;
+}
+@media (max-height: 470px) {
+  aside { position: static; max-height: none; }
+  .numbers { max-height: 60dvh; }
+}

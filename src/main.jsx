@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BookOpen,
+  Star,
   ChevronLeft,
   ChevronRight,
   Check,
@@ -103,10 +104,43 @@ function Flow({ i }) {
 
 const sections = types.map((type) => ({
   type,
-  items: Q.filter((q) => q.type === type),
+  items: Q.filter((q) => q.type === type).map((q, i) => ({
+    ...q,
+    number: i + 1,
+  })),
 }));
 const statusName = (value) =>
   value === 1 ? "记住了" : value === -1 ? "不会" : "未标记";
+function NumberGrid({ items, current, db, go }) {
+  return (
+    <div className="grid">
+      {items.map((item) => {
+        const value = db[item.i];
+        const saved = db["s" + item.i];
+        const label =
+          item.type +
+          "第" +
+          item.number +
+          "题，" +
+          statusName(value) +
+          (saved ? "，已收藏" : "");
+        return (
+          <button
+            key={item.i}
+            className={value === 1 ? "known" : value === -1 ? "missed" : ""}
+            aria-current={item.i === current.i ? "true" : undefined}
+            aria-label={label}
+            title={label}
+            onClick={() => go(item.i)}
+          >
+            {item.number}
+            {saved && <Star size={10} fill="currentColor" aria-hidden="true" />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 function App() {
   const [db, setDb] = useState(read);
   const [index, setIndex] = useState(() => (Q[db.current] ? db.current : 0));
@@ -115,8 +149,20 @@ function App() {
   const [expanded, setExpanded] = useState(false);
   const sidebar = useRef(null);
   const q = Q[index];
-  const number =
-    sections.find((section) => section.type === q.type).items.indexOf(q) + 1;
+  const number = sections
+    .find((section) => section.type === q.type)
+    .items.find((item) => item.i === index).number;
+  const favorites = sections
+    .map(({ type, items }) => ({
+      type,
+      items: items.filter((item) => db["s" + item.i]),
+    }))
+    .filter((section) => section.items.length);
+  const totalSaved = favorites.reduce(
+    (sum, section) => sum + section.items.length,
+    0,
+  );
+  const saved = !!db["s" + index];
   const known = Q.filter((item) => db[item.i] === 1).length;
   const missed = Q.filter((item) => db[item.i] === -1).length;
   function save(patch) {
@@ -183,9 +229,20 @@ function App() {
               <strong>
                 {q.type} · 第 {number} 题
               </strong>
-              <small>
-                当前位置 {index + 1} / {Q.length}
-              </small>
+              <div className="tools">
+                <small>
+                  当前位置 {index + 1} / {Q.length}
+                </small>
+                <button
+                  className="favorite"
+                  aria-pressed={saved}
+                  aria-label={saved ? "取消收藏" : "收藏本题"}
+                  onClick={() => save({ ["s" + index]: !saved })}
+                >
+                  <Star size={18} fill={saved ? "#f4b82f" : "none"} />
+                  {saved ? "已收藏" : "收藏"}
+                </button>
+              </div>
             </div>
             <Card
               key={index}
@@ -238,33 +295,27 @@ function App() {
                   <div className="type">
                     {type} <small>{items.length} 题</small>
                   </div>
-                  <div className="grid">
-                    {items.map((item, i) => (
-                      <button
-                        key={item.i}
-                        className={
-                          db[item.i] === 1
-                            ? "known"
-                            : db[item.i] === -1
-                              ? "missed"
-                              : ""
-                        }
-                        aria-current={item === q ? "true" : undefined}
-                        aria-label={
-                          type +
-                          "第" +
-                          (i + 1) +
-                          "题，" +
-                          statusName(db[item.i])
-                        }
-                        onClick={() => go(item.i)}
-                      >
-                        {i + 1}
-                      </button>
-                    ))}
-                  </div>
+                  <NumberGrid items={items} current={q} db={db} go={go} />
                 </div>
               ))}
+            </div>
+            <div className="favorites">
+              <div className="spread">
+                <h2>
+                  <Star size={18} fill="#ffcb56" color="#ad690b" />
+                  收藏题号
+                </h2>
+                <small>共 {totalSaved} 题</small>
+              </div>
+              {!totalSaved && <p>点击题目右上角的星标，收藏重难点。</p>}
+              <div className="savedList">
+                {favorites.map(({ type, items }) => (
+                  <div key={type}>
+                    <div className="type">{type}</div>
+                    <NumberGrid items={items} current={q} db={db} go={go} />
+                  </div>
+                ))}
+              </div>
             </div>
           </aside>
         </div>
