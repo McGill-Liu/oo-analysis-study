@@ -87,7 +87,7 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 22px;
       margin-top: 38px;
     }
@@ -283,6 +283,13 @@
         padding: 5px;
       }
     }
+    @media (max-width: 670px) {
+      body.reading .brand {display:none}
+      nav {gap:2px}
+      nav a, #refresh {padding:7px 4px;font-size:12px;white-space:nowrap}
+      body:not(.reading) nav {display:none}
+      body.reading nav {width:100%;justify-content:space-between}
+    }
   </style>
   <header>
     <div class="bar">
@@ -301,7 +308,7 @@
       >
       <nav aria-label="课程切换">
         <a href="#">首页</a><a href="#co">计组</a><a href="#se">软件工程</a
-        ><a href="#oo">面向对象</a>
+        ><a href="#oo">面向对象</a><a href="#net">计算机网络</a>
         <button
           id="refresh"
           hidden
@@ -485,6 +492,27 @@
           <div class="bottom">进入面向对象温习室<b>→</b></div>
         </div></a
       >
+      <a class="card" href="#net" data-url="/computer-network-study/"
+         style="--ink:#00796e; --tint:#e2fbf4; --shade:#b4ebdf">
+        <div class="cover">
+          <svg viewBox="0 0 220 170" aria-hidden="true">
+            <ellipse cx="110" cy="145" rx="88" ry="10" fill="#8ed6ca" stroke="none"/>
+            <path d="M110 66v28M48 113V94h124v19"/>
+            <rect x="63" y="22" width="94" height="54" rx="8"/>
+            <rect x="71" y="30" width="78" height="38" rx="4" fill="#70dcbe"/>
+            <path d="M88 48q22-19 44 0m-35 8q13-11 26 0m-14 6h2" fill="none"/>
+            <path d="M98 77v9h24v-9M89 86h42"/>
+            <rect x="20" y="108" width="57" height="36" rx="6" fill="#48bda7"/>
+            <rect x="143" y="108" width="57" height="36" rx="6" fill="#48bda7"/>
+            <path d="M14 140h69l-7 7H21ZM137 140h69l-7 7h-55Z"/>
+          </svg>
+        </div>
+        <div class="copy">
+          <h2>计算机网络</h2>
+          <p>用 149 道作业原题练习网络协议、数据通信和网络安全，随时回顾错题。</p>
+          <div class="bottom">进入计网温习室<b>→</b></div>
+        </div>
+      </a>
     </div>
   </main>
   <div id="desk"></div>
