@@ -196,7 +196,7 @@
       }
       .bottom b {
         height: 26px;
-          font-size: 16px;
+        font-size: 16px;
         width: 26px;
       }
       nav {
@@ -254,6 +254,35 @@
         height: calc(100dvh - 56px);
       }
     }
+
+    #refresh {
+      border: 1px solid #dcd7fa;
+      color: #5242bb;
+      border-radius: 9px;
+      background: white;
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    #refresh:hover,
+    #refresh.new {
+      background: #5946ce;
+      color: white;
+    }
+    @media (max-width: 550px) {
+      body.reading .brand {
+        display: none;
+      }
+      body.reading nav {
+        width: 100%;
+        justify-content: space-around;
+      }
+      #refresh {
+        font-size: 13px;
+        padding: 5px;
+      }
+    }
   </style>
   <header>
     <div class="bar">
@@ -273,6 +302,13 @@
       <nav aria-label="课程切换">
         <a href="#">首页</a><a href="#co">计组</a><a href="#se">软件工程</a
         ><a href="#oo">面向对象</a>
+        <button
+          id="refresh"
+          hidden
+          title="重新加载当前课程，未提交的作答可能丢失"
+        >
+          刷新课程
+        </button>
       </nav>
     </div>
   </header>
@@ -456,9 +492,59 @@
     const home = document.querySelector("main");
     const desk = document.getElementById("desk");
     const courses = [...document.querySelectorAll(".card")];
+    const refresh = document.getElementById("refresh");
+    const versions = new Map();
+    let current;
+    function displayRefresh() {
+      const updated = versions.get(current)?.updated;
+      refresh.hidden = !current;
+      refresh.classList.toggle("new", Boolean(updated));
+      refresh.textContent = updated ? "更新课程" : "刷新课程";
+    }
+    async function check(frame) {
+      const state = versions.get(frame);
+      if (state.checking || state.updated) return;
+      state.checking = true;
+      try {
+        const url = new URL(frame.src);
+        url.searchParams.set("check", Date.now());
+        const response = await fetch(url, {
+          method: "HEAD",
+          cache: "no-store",
+        });
+        if (!response.ok || versions.get(frame) !== state) return;
+        const version =
+          response.headers.get("etag") || response.headers.get("last-modified");
+        if (!version) return;
+        state.version ??= version;
+        state.updated = state.version !== version;
+        if (current === frame) displayRefresh();
+      } catch {
+        // Keep the open course usable while offline.
+      } finally {
+        state.checking = false;
+      }
+    }
+    function loadCourse(frame, course) {
+      const url = new URL(course.dataset.url, "https://mcgill-liu.github.io");
+      url.searchParams.set("load", Date.now());
+      versions.set(frame, {});
+      frame.src = url.href;
+      displayRefresh();
+      check(frame);
+    }
+    refresh.onclick = () => {
+      if (current)
+        loadCourse(
+          current,
+          courses.find((link) => link.hash === location.hash),
+        );
+    };
     function route() {
       const course = courses.find((link) => link.hash === location.hash);
       home.hidden = Boolean(course);
+      document.body.classList.toggle("reading", Boolean(course));
+      current = null;
       for (const link of document.querySelectorAll("nav a")) {
         if (link.hash === (course?.hash || ""))
           link.setAttribute("aria-current", "page");
@@ -474,16 +560,21 @@
           frame = document.createElement("iframe");
           frame.id = course.hash.slice(1);
           frame.title = title;
-          frame.src = new URL(
-            course.dataset.url,
-            "https://mcgill-liu.github.io",
-          );
           desk.append(frame);
         }
+        current = frame;
+        if (!versions.has(frame)) loadCourse(frame, course);
+        else check(frame);
         frame.hidden = false;
       }
+      displayRefresh();
       window.scrollTo(0, 0);
     }
+    function checkVisible() {
+      if (current && !document.hidden) check(current);
+    }
+    document.addEventListener("visibilitychange", checkVisible);
+    setInterval(checkVisible, 60000);
     window.addEventListener("hashchange", route);
     route();
   </script>
