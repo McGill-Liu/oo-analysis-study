@@ -634,7 +634,8 @@ button.missed[aria-pressed="true"],
   width: 7em;
 }
 .blank:empty::before {
-  content: "\\00a0";
+  content: "";
+  display: inline-block;
 }
 .stem .blank.filled {
   background: #e3f8f0;
