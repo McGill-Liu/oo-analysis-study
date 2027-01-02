@@ -641,11 +641,11 @@
             versions.get(frame).loaded = true;
             if (current === frame) loading.hidden = true;
           });
-          desk.append(frame);
         }
         current = frame;
         if (!versions.has(frame)) loadCourse(frame, course);
         else check(frame);
+        if (!frame.isConnected) desk.append(frame);
         frame.hidden = false;
         loading.hidden = Boolean(versions.get(frame)?.loaded);
       }
