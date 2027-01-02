@@ -214,15 +214,14 @@ function Stats({ db, item }) {
     </div>
   );
 }
-function draw(items, size, db) {
-  return items
-    .map((item) => {
-      const { right, wrong } = stats(db, item);
-      return { item, count: right + wrong, random: Math.random() };
-    })
-    .sort((a, b) => a.count - b.count || a.random - b.random)
-    .slice(0, size)
-    .map((entry) => entry.item);
+function draw(items, size) {
+  const pool = [...items];
+  const count = Math.min(size, pool.length);
+  for (let i = 0; i < count; i++) {
+    const j = i + Math.floor(Math.random() * (pool.length - i));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
 }
 function Countdown({ onMiss }) {
   const [seconds, setSeconds] = useState(20);
@@ -425,7 +424,7 @@ function App() {
     window.scrollTo(0, 0);
   }
   function startRound(i) {
-    setRound(draw(pending[i].items, batchSizes[i], db));
+    setRound(draw(pending[i].items, batchSizes[i]));
     setRoundId((id) => id + 1);
     setRatings({});
     changeMode("round");
