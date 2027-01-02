@@ -128,7 +128,6 @@ textarea {
 .bar,
 .spread,
 .controls,
-.legend,
 .brand,
 .heading,
 .actions {
@@ -138,8 +137,7 @@ textarea {
 }
 .bar,
 .spread,
-.controls,
-.legend {
+.controls {
   justify-content: space-between;
 }
 .bar {
@@ -253,26 +251,17 @@ button:disabled {
 aside {
   padding: 20px;
 }
-.legend {
-  font-size: 13px;
+.groupTitle {
+  border-top: 1px solid var(--border);
+  margin: 15px 0 10px;
+  padding-top: 14px;
+}
+.groupTitle h3 {
+  font-size: 16px;
+}
+.numbers p {
+  font-size: 14px;
   color: #536873;
-  border-bottom: 1px solid var(--border);
-  padding: 14px 0;
-}
-.legend span:before {
-  content: "";
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  margin-right: 5px;
-  background: #d3dbe0;
-}
-.legend span:first-child:before {
-  background: #19966b;
-}
-.legend span:nth-child(2):before {
-  background: #e05562;
 }
 .numbers,
 .savedList {
@@ -289,7 +278,7 @@ aside {
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 7px;
 }
 .grid button {
@@ -339,7 +328,7 @@ button.missed[aria-pressed="true"],
     padding: 14px;
   }
   .grid {
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
   .controls button {
     font-size: 14px;
@@ -419,13 +408,10 @@ button.missed[aria-pressed="true"],
     font-size: 16px;
   }
   .grid {
-    grid-template-columns: repeat(auto-fit, minmax(32px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
   }
   .grid button {
     height: 36px;
-  }
-  .block:last-child .grid {
-    grid-template-columns: repeat(4, 1fr);
   }
 }
 @media (min-width: 761px) {

@@ -110,20 +110,22 @@ const sections = types.map((type) => ({
     number: i + 1,
   })),
 }));
+const allItems = sections.flatMap((section) => section.items);
+const shortTypes = ["单选", "填空", "简答", "大题"];
 const statusName = (value) =>
   value === 1 ? "记住了" : value === -1 ? "不会" : "未标记";
 function NumberGrid({ items, current, db, go }) {
   return (
     <div className="grid">
       {items.map((item) => {
-        const value = db[item.i];
+        const value = stats(db, item).streak;
         const saved = db["s" + item.i];
         const label =
           item.type +
           "第" +
           item.number +
           "题，" +
-          statusName(value) +
+          streakName(value) +
           "，答对" +
           stats(db, item).right +
           "次，答错" +
@@ -133,13 +135,13 @@ function NumberGrid({ items, current, db, go }) {
         return (
           <button
             key={item.i}
-            className={value === 1 ? "known" : value === -1 ? "missed" : ""}
+            className={value > 0 ? "known" : value < 0 ? "missed" : ""}
             aria-current={item.i === current.i ? "true" : undefined}
             aria-label={label}
             title={label}
             onClick={() => go(item.i)}
           >
-            {item.number}
+            {shortTypes[types.indexOf(item.type)]} {item.number}
             {saved && <Star size={10} fill="currentColor" aria-hidden="true" />}
           </button>
         );
@@ -151,7 +153,31 @@ function NumberGrid({ items, current, db, go }) {
 const batchSizes = [5, 3, 1, 1];
 const emptyStats = { right: 0, wrong: 0, streak: 0 };
 function stats(db, item) {
-  return db.stats?.[item.i] || emptyStats;
+  const entry = db.stats?.[item.i] || emptyStats;
+  // Earlier versions reset the streak to zero on a miss.
+  if (entry.streak === 0 && entry.wrong > 0) {
+    return { ...entry, streak: entry.right ? -1 : -entry.wrong };
+  }
+  return entry;
+}
+function streakName(streak) {
+  if (!streak) return "未做过";
+  return (streak > 0 ? "连对 " : "连错 ") + Math.abs(streak) + " 次";
+}
+function groupByStreak(db) {
+  const groups = new Map();
+  for (const item of allItems) {
+    const streak = stats(db, item).streak;
+    const level = Math.max(-5, Math.min(3, streak));
+    if (!groups.has(level)) groups.set(level, []);
+    groups.get(level).push(item);
+  }
+  for (const level of [-5, 3]) {
+    groups
+      .get(level)
+      ?.sort((a, b) => stats(db, a).streak - stats(db, b).streak);
+  }
+  return groups;
 }
 function mastered(db, item) {
   return stats(db, item).streak >= 3;
@@ -163,7 +189,8 @@ function Stats({ db, item }) {
       <span>答对 {record.right}</span>
       <span>答错 {record.wrong}</span>
       <span>
-        {record.streak >= 3 ? "已牢记 · " : ""}连对 {record.streak} 次
+        {record.streak >= 3 ? "已牢记 · " : ""}
+        {streakName(record.streak)}
       </span>
     </div>
   );
@@ -259,14 +286,9 @@ function App() {
     type,
     items: items.filter((item) => !mastered(db, item)),
   }));
-  const learned = sections
-    .map(({ type, items }) => ({
-      type,
-      items: items.filter((item) => mastered(db, item)),
-    }))
-    .filter((section) => section.items.length);
-  const learnedCount = learned.reduce((sum, s) => sum + s.items.length, 0);
-  const active = Q.filter((item) => !mastered(db, item));
+  const groups = groupByStreak(db);
+  const unseen = groups.get(0) || [];
+  const done = Q.length - unseen.length;
   const completed = Object.keys(ratings).length;
   const batch = mode === "round";
   const q = Q[index];
@@ -284,8 +306,6 @@ function App() {
     0,
   );
   const saved = !!db["s" + index];
-  const known = active.filter((item) => db[item.i] === 1).length;
-  const missed = active.filter((item) => db[item.i] === -1).length;
   function save(patch) {
     const next = { ...db, ...patch };
     setDb(next);
@@ -311,7 +331,9 @@ function App() {
     const next = {
       right: prev.right + Number(correct),
       wrong: prev.wrong + Number(!correct),
-      streak: correct ? prev.streak + 1 : 0,
+      streak: correct
+        ? Math.max(0, prev.streak) + 1
+        : Math.min(0, prev.streak) - 1,
     };
     save({
       stats: { ...db.stats, [item.i]: next },
@@ -498,41 +520,43 @@ function App() {
             <div className="spread">
               <h2>答题卡</h2>
               <small>
-                待牢记 {active.length} / {Q.length}
+                已做 {done} / {Q.length}
               </small>
             </div>
-            <div className="legend">
-              <span>记住了 {known}</span>
-              <span>不会 {missed}</span>
-              <span>未标记 {active.length - known - missed}</span>
-            </div>
             <div className="numbers">
-              {pending
-                .filter((section) => section.items.length)
-                .map(({ type, items }) => (
-                  <div className="block" key={type}>
-                    <div className="type">
-                      {type} <small>{items.length} 题</small>
+              <div className="spread groupTitle">
+                <h3>未做过</h3>
+                <small>{unseen.length} 题</small>
+              </div>
+              <NumberGrid items={unseen} current={q} db={db} go={go} />
+              <div className="spread groupTitle">
+                <h3>做过</h3>
+                <small>{done} 题</small>
+              </div>
+              {[-5, -4, -3, -2, -1, 1, 2, 3].map((level) => {
+                const items = groups.get(level);
+                if (!items) return null;
+                const label =
+                  level === 3
+                    ? "连对 3 次及以上 · 牢记"
+                    : level === -5
+                      ? "连错 5 次及以上"
+                      : streakName(level);
+                return (
+                  <div
+                    key={level}
+                    className={level === 3 ? "learned" : "block"}
+                  >
+                    <div
+                      className={level < 0 ? "type incorrect" : "type correct"}
+                    >
+                      {label} <small>{items.length} 题</small>
                     </div>
                     <NumberGrid items={items} current={q} db={db} go={go} />
                   </div>
-                ))}
-            </div>
-            <div className="favorites learned">
-              <div className="spread">
-                <h2>
-                  <Check size={19} />
-                  牢记
-                </h2>
-                <small>共 {learnedCount} 题</small>
-              </div>
-              {!learnedCount && <p>连续答对 3 次后移到这里，速刷自动跳过。</p>}
-              {learned.map(({ type, items }) => (
-                <div key={type}>
-                  <div className="type">{type}</div>
-                  <NumberGrid items={items} current={q} db={db} go={go} />
-                </div>
-              ))}
+                );
+              })}
+              {!done && <p>做过的题按最近连错、连对次数排列。</p>}
             </div>
             <div className="favorites">
               <div className="spread">
