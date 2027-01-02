@@ -136,9 +136,9 @@ function NumberGrid({ items, current, db, go }) {
           item.number +
           "题，" +
           streakName(value) +
-          "，答对" +
+          "，记住了" +
           stats(db, item).right +
-          "次，答错" +
+          "次，不会" +
           stats(db, item).wrong +
           "次" +
           (saved ? "，已收藏" : "");
@@ -181,7 +181,7 @@ function nextStats(prev, correct) {
 }
 function streakName(streak) {
   if (!streak) return "未做过";
-  return (streak > 0 ? "连对 " : "连错 ") + Math.abs(streak) + " 次";
+  return (streak > 0 ? "连续记住 " : "连续不会 ") + Math.abs(streak) + " 次";
 }
 function groupByStreak(db) {
   const groups = new Map();
@@ -205,8 +205,8 @@ function Stats({ db, item }) {
   const record = stats(db, item);
   return (
     <div className="counts">
-      <span>答对 {record.right}</span>
-      <span>答错 {record.wrong}</span>
+      <span>记住了 {record.right}</span>
+      <span>不会 {record.wrong}</span>
       <span>
         {record.streak >= 3 ? "已牢记 · " : ""}
         {streakName(record.streak)}
@@ -244,10 +244,98 @@ function Countdown({ onMiss }) {
       ) : (
         <>
           <span role="status">时间到</span>
-          <button onClick={onMiss}>标记为答错</button>
+          <button onClick={onMiss}>不会</button>
         </>
       )}
     </div>
+  );
+}
+function Stem({ item, show, values, onEdit }) {
+  const parts = item.t.split(/_+/);
+  if (parts.length === 1)
+    return (
+      <h3 className="stem">
+        {item.t}
+        {item.o && "（　　）"}
+      </h3>
+    );
+  return (
+    <h3 className="stem">
+      {parts.map((part, i) => {
+        if (!i) return part;
+        const n = i - 1;
+        const label = "第 " + i + " 空";
+        return (
+          <React.Fragment key={i}>
+            {item.o || !onEdit || show ? (
+              <span
+                className={"blank" + (show ? " filled" : "")}
+                aria-label={show ? undefined : label}
+              >
+                {show ? (item.o ? item.a : item.a[n]) : null}
+              </span>
+            ) : (
+              <input
+                className="blank"
+                aria-label={label}
+                value={values[n] || ""}
+                onChange={(e) => {
+                  const next = [...values];
+                  next[n] = e.target.value;
+                  onEdit(next);
+                }}
+              />
+            )}
+            {part}
+          </React.Fragment>
+        );
+      })}
+    </h3>
+  );
+}
+function Question({ item, show, active = true, reveal, miss, value, onEdit }) {
+  return (
+    <>
+      {active && item.a && !show && <Countdown onMiss={miss} />}
+      <Stem item={item} show={show} values={value} onEdit={onEdit} />
+      {item.pic && <img className="pic" src={item.pic} alt="题目配图" />}
+      {item.o?.map((text, i) => {
+        const letter = letters[i];
+        const selected = !show && value === letter;
+        return (
+          <button
+            key={letter}
+            disabled={show || !onEdit}
+            className={
+              "option " +
+              (show && item.a === letter ? "good" : selected ? "picked" : "")
+            }
+            onClick={() => onEdit(letter)}
+          >
+            <b>{letter}</b>
+            {text}
+          </button>
+        );
+      })}
+      {!item.a && onEdit && !show && (
+        <textarea
+          placeholder="写下你的答案"
+          value={value}
+          onChange={(e) => onEdit(e.target.value)}
+        />
+      )}
+      {!show ? (
+        <button className="primary reveal" onClick={reveal}>
+          揭晓答案
+        </button>
+      ) : (
+        !item.a && (
+          <article>
+            {item.i >= 142 ? <Flow i={item.i - 142} /> : item.quick}
+          </article>
+        )
+      )}
+    </>
   );
 }
 function SpeedCard({ item, db, rate, judgment, active }) {
@@ -260,67 +348,30 @@ function SpeedCard({ item, db, rate, judgment, active }) {
         </strong>
         {judgment !== undefined && (
           <b className={judgment ? "correct" : "incorrect"}>
-            {judgment ? "答对了" : "答错了"}
+            {statusName(judgment ? 1 : -1)}
           </b>
         )}
       </div>
       <Stats db={db} item={item} />
-      {active && item.a && !revealed && (
-        <Countdown
-          onMiss={() => {
-            reveal(true);
-            rate(item, false);
-          }}
-        />
-      )}
-      <h3 className="stem">{item.t}</h3>
-      {item.pic && <img className="pic" src={item.pic} alt="题目配图" />}
-      {item.o?.map((text, i) => (
-        <div
-          key={i}
-          className={
-            "choice " + (revealed && letters[i] === item.a ? "good" : "")
-          }
-        >
-          <b>{letters[i]}</b>
-          {text}
+      <Question
+        item={item}
+        show={revealed}
+        active={active}
+        reveal={() => reveal(true)}
+        miss={() => {
+          reveal(true);
+          rate(item, false);
+        }}
+      />
+      {revealed && judgment === undefined && (
+        <div className="rate">
+          <button className="known" onClick={() => rate(item, true)}>
+            记住了
+          </button>
+          <button className="missed" onClick={() => rate(item, false)}>
+            不会
+          </button>
         </div>
-      ))}
-      {revealed ? (
-        <>
-          <article>
-            {item.o ? (
-              <strong>
-                文档答案　{item.a}　{item.o[letters.indexOf(item.a)]}
-              </strong>
-            ) : item.a ? (
-              <strong>文档答案　{item.a.join(" / ")}</strong>
-            ) : (
-              <>
-                <strong>参考答案</strong>
-                {item.i >= 142 ? (
-                  <Flow i={item.i - 142} />
-                ) : (
-                  <p>{item.quick}</p>
-                )}
-              </>
-            )}
-          </article>
-          {judgment === undefined && (
-            <div className="rate">
-              <button className="known" onClick={() => rate(item, true)}>
-                答对了
-              </button>
-              <button className="missed" onClick={() => rate(item, false)}>
-                答错了
-              </button>
-            </div>
-          )}
-        </>
-      ) : (
-        <button className="primary reveal" onClick={() => reveal(true)}>
-          看答案
-        </button>
       )}
     </section>
   );
@@ -450,10 +501,7 @@ function App() {
           {mode === "choose" ? (
             <section className="panel picker">
               <h2>选择题型</h2>
-              <p>
-                先在心里作答，点开答案后自评。连续答对 3
-                次移入「牢记」，答错一次重新累计连对次数。
-              </p>
+              <p>连续标记 3 次「记住了」移入「牢记」，点「不会」重新计数。</p>
               {pending.map(({ type, items }, i) => (
                 <button
                   key={type}
@@ -495,7 +543,7 @@ function App() {
               {completed === round.length && (
                 <section className="panel finish">
                   <h2>
-                    本轮答对 {Object.values(ratings).filter(Boolean).length} /{" "}
+                    本轮记住了 {Object.values(ratings).filter(Boolean).length} /{" "}
                     {round.length} 题
                   </h2>
                   <div className="actions">
@@ -592,9 +640,9 @@ function App() {
                 if (!items) return null;
                 const label =
                   level === 3
-                    ? "连对 3 次及以上 · 牢记"
+                    ? "连续记住 3 次及以上 · 牢记"
                     : level === -5
-                      ? "连错 5 次及以上"
+                      ? "连续不会 5 次及以上"
                       : streakName(level);
                 return (
                   <div
@@ -610,7 +658,7 @@ function App() {
                   </div>
                 );
               })}
-              {!done && <p>做过的题按最近连错、连对次数排列。</p>}
+              {!done && <p>做过的题按最近连续自评结果排列。</p>}
             </div>
             <div className="favorites">
               <div className="spread">
@@ -637,131 +685,31 @@ function App() {
   );
 }
 function Card({ q, answer, update, grade }) {
-  const { v = q.o || !q.a ? "" : [], show = false, pass = null } = answer;
+  const { v = q.o || !q.a ? "" : [], show = false } = answer;
   const V = (v) => update({ v });
-  const norm = (s) => s?.replace(/\s/g, "").toLowerCase();
-  function submit() {
-    const correct = q.o
-      ? q.a === v
-      : q.a?.every((a, i) => norm(a) === norm(v[i]));
-    if (q.a) grade(correct);
-    else update({ show: true });
-  }
   return (
     <>
-      {!show && q.a && (
-        <Countdown onMiss={() => grade(false)} />
-      )}
-      <h3 className="stem">{q.t}</h3>
-      {q.pic && <img className="pic" src={q.pic} />}
-      {q.o ? (
-        q.o.map((o, i) => (
-          <button
-            disabled={show}
-            className={
-              "option " +
-              (show && letters[i] === q.a
-                ? "good"
-                : v === letters[i]
-                  ? show
-                    ? "bad"
-                    : "picked"
-                  : "")
-            }
-            key={i}
-            onClick={() => V(letters[i])}
-          >
-            <b>{letters[i]}</b>
-            {o}
-          </button>
-        ))
-      ) : q.a ? (
-        q.a.map((a, i) => (
-          <input
-            key={i}
-            disabled={show}
-            placeholder={"第 " + (i + 1) + " 空"}
-            value={v[i] || ""}
-            onChange={(e) => {
-              let x = [...v];
-              x[i] = e.target.value;
-              V(x);
-            }}
-          />
-        ))
-      ) : (
-        <textarea
-          disabled={show}
-          placeholder="写下你的答案，画图题请先在纸上作图，再对照参考答案自评。"
-          value={v}
-          onChange={(e) => V(e.target.value)}
-        />
-      )}
-      {!show ? (
-        <div className="actions">
-          <button
-            className="primary"
-            disabled={!!q.a && (q.o ? !v : q.a.some((_, i) => !v[i]?.trim()))}
-            onClick={submit}
-          >
-            {q.a ? "提交答案" : "对照参考答案"}
-          </button>
-          {q.a && (
-            <button onClick={() => update({ show: true })}>查看答案</button>
-          )}
-        </div>
-      ) : (
-        <>
-          <article>
-            <h3>
-              {q.a
-                ? (pass === null ? "已揭晓" : pass ? "回答正确" : "回答错误") +
-                  " · 文档答案 " +
-                  (q.o
-                    ? q.a + "　" + q.o[letters.indexOf(q.a)]
-                    : q.a.join(" / "))
-                : "参考答案 · 自评"}
-            </h3>
-            {q.i < 142 && !Array.isArray(q.a) && <strong>{q.quick}</strong>}
-            <br />
-            {q.i >= 142 && <Flow i={q.i - 142} />}{" "}
-            {q.alt && (
-              <p>
-                补充辨析（不影响评分）　
-                {q.i === 43
-                  ? "顺序图能表达用例场景的消息时序，架构通常用结构图描述。从常见用法看 A 更值得质疑。"
-                  : "按常见 UML 定义更接近 " +
-                    q.alt +
-                    "，考试练习仍按文档判分。"}
-              </p>
-            )}
-          </article>
-          {pass === null && (
-            <div className="rate">
-              {[true, false].map((correct) => (
-                <button
-                  key={String(correct)}
-                  className={correct ? "known" : "missed"}
-                  onClick={() => grade(correct)}
-                >
-                  {correct ? "答对了" : "答错了"}
-                </button>
-              ))}
-            </div>
-          )}
-          <button
-            className="retry"
-            onClick={() =>
-              update({
-                show: false,
-                pass: null,
-                v: Array.isArray(q.a) ? [] : "",
-              })
-            }
-          >
-            重新作答
-          </button>
-        </>
+      <Question
+        item={q}
+        show={show}
+        value={v}
+        onEdit={V}
+        reveal={() => update({ show: true })}
+        miss={() => grade(false)}
+      />
+      {show && (
+        <button
+          className="retry"
+          onClick={() =>
+            update({
+              show: false,
+              pass: null,
+              v: Array.isArray(q.a) ? [] : "",
+            })
+          }
+        >
+          重新作答
+        </button>
       )}
     </>
   );

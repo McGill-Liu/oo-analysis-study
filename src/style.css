@@ -613,3 +613,34 @@ button.missed[aria-pressed="true"],
   background: #ffe5e7;
   color: #a82036;
 }
+.stem .blank {
+  display: inline-block;
+  width: auto;
+  min-width: 4em;
+  max-width: 100%;
+  margin: 0 0.24em;
+  padding: 0 0.35em;
+  border: 0;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 4px 4px 0 0;
+  background: #edf5f9;
+  color: var(--accent);
+  text-align: center;
+  font: inherit;
+  line-height: 1.55;
+  vertical-align: baseline;
+}
+.stem input.blank {
+  width: 7em;
+}
+.blank:empty::before {
+  content: "\\00a0";
+}
+.stem .blank.filled {
+  background: #e3f8f0;
+  border-color: #168358;
+  color: #11664f;
+}
+.option.good {
+  font-weight: 650;
+}
