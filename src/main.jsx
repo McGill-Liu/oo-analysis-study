@@ -164,7 +164,9 @@ const batchSizes = [5, 3, 1, 1];
 const emptyStats = { right: 0, wrong: 0, streak: 0 };
 function stats(db, item) {
   const entry = db.stats?.[item.i] || emptyStats;
-  // Earlier versions reset the streak to zero on a miss.
+  if (!Number.isInteger(entry.streak)) {
+    return { ...entry, streak: entry.right ? entry.right : -entry.wrong };
+  }
   if (entry.streak === 0 && entry.wrong > 0) {
     return { ...entry, streak: entry.right ? -1 : -entry.wrong };
   }
@@ -175,8 +177,8 @@ function nextStats(prev, correct) {
     right: prev.right + Number(correct),
     wrong: prev.wrong + Number(!correct),
     streak: correct
-      ? Math.max(0, prev.streak) + 1
-      : Math.min(0, prev.streak) - 1,
+      ? (prev.streak > 0 ? prev.streak : 0) + 1
+      : (prev.streak < 0 ? prev.streak : 0) - 1,
   };
 }
 function streakName(streak) {
@@ -430,16 +432,18 @@ function App() {
     changeMode("round");
   }
   function record(item, correct) {
-    const next = nextStats(stats(db, item), correct);
+    const latest = read();
+    const next = nextStats(stats(latest, item), correct);
     save({
-      stats: { ...db.stats, [item.i]: next },
+      ...latest,
+      stats: { ...latest.stats, [item.i]: next },
       [item.i]: correct ? 1 : -1,
     });
   }
   function rate(item, correct) {
     if (ratings[item.i] !== undefined) return;
     record(item, correct);
-    setRatings({ ...ratings, [item.i]: correct });
+    setRatings((current) => ({ ...current, [item.i]: correct }));
   }
   function go(i) {
     setMode("practice");
