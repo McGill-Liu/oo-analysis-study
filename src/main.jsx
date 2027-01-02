@@ -16,7 +16,16 @@ import "./style.css";
 const letters = "ABCD";
 const read = () => {
   try {
-    return JSON.parse(localStorage.ooFinal || "{}");
+    const db = JSON.parse(localStorage.ooFinal || "{}");
+    // Older manual marks were saved without an attempt history.
+    db.stats ??= {};
+    for (const item of Q) {
+      const mark = db[item.i];
+      if (!db.stats[item.i] && (mark === 1 || mark === -1)) {
+        db.stats[item.i] = nextStats(emptyStats, mark === 1);
+      }
+    }
+    return db;
   } catch {
     return {};
   }
@@ -160,6 +169,15 @@ function stats(db, item) {
     return { ...entry, streak: entry.right ? -1 : -entry.wrong };
   }
   return entry;
+}
+function nextStats(prev, correct) {
+  return {
+    right: prev.right + Number(correct),
+    wrong: prev.wrong + Number(!correct),
+    streak: correct
+      ? Math.max(0, prev.streak) + 1
+      : Math.min(0, prev.streak) - 1,
+  };
 }
 function streakName(streak) {
   if (!streak) return "未做过";
@@ -362,14 +380,7 @@ function App() {
     changeMode("round");
   }
   function record(item, correct) {
-    const prev = stats(db, item);
-    const next = {
-      right: prev.right + Number(correct),
-      wrong: prev.wrong + Number(!correct),
-      streak: correct
-        ? Math.max(0, prev.streak) + 1
-        : Math.min(0, prev.streak) - 1,
-    };
+    const next = nextStats(stats(db, item), correct);
     save({
       stats: { ...db.stats, [item.i]: next },
       [item.i]: correct ? 1 : -1,
@@ -386,6 +397,11 @@ function App() {
     setIndex(i);
     save({ current: i });
     window.scrollTo(0, 0);
+  }
+  function gradePractice(correct) {
+    if (answers[index]?.pass != null) return;
+    record(q, correct);
+    update({ show: true, pass: correct });
   }
   function update(patch) {
     setAnswers((prev) => ({ ...prev, [index]: { ...prev[index], ...patch } }));
@@ -521,7 +537,7 @@ function App() {
               </div>
               <Stats db={db} item={q} />
               <Card
-                record={record}
+                grade={gradePractice}
                 key={index}
                 q={q}
                 answer={answers[index] || {}}
@@ -536,10 +552,9 @@ function App() {
                   <button
                     key={value}
                     className={value === 1 ? "known" : "missed"}
-                    aria-pressed={db[index] === value}
-                    onClick={() =>
-                      save({ [index]: db[index] === value ? 0 : value })
-                    }
+                    aria-pressed={answers[index]?.pass === (value === 1)}
+                    disabled={answers[index]?.pass != null}
+                    onClick={() => gradePractice(value === 1)}
                   >
                     {value === 1 ? <Check size={17} /> : <X size={17} />}
                     {statusName(value)}
@@ -621,7 +636,7 @@ function App() {
     </>
   );
 }
-function Card({ q, answer, update, record }) {
+function Card({ q, answer, update, grade }) {
   const { v = q.o || !q.a ? "" : [], show = false, pass = null } = answer;
   const V = (v) => update({ v });
   const norm = (s) => s?.replace(/\s/g, "").toLowerCase();
@@ -629,18 +644,13 @@ function Card({ q, answer, update, record }) {
     const correct = q.o
       ? q.a === v
       : q.a?.every((a, i) => norm(a) === norm(v[i]));
-    if (q.a) record(q, correct);
-    update({ show: true, pass: correct });
+    if (q.a) grade(correct);
+    else update({ show: true });
   }
   return (
     <>
       {!show && q.a && (
-        <Countdown
-          onMiss={() => {
-            record(q, false);
-            update({ show: true, pass: false });
-          }}
-        />
+        <Countdown onMiss={() => grade(false)} />
       )}
       <h3 className="stem">{q.t}</h3>
       {q.pic && <img className="pic" src={q.pic} />}
@@ -732,10 +742,7 @@ function Card({ q, answer, update, record }) {
                 <button
                   key={String(correct)}
                   className={correct ? "known" : "missed"}
-                  onClick={() => {
-                    record(q, correct);
-                    update({ pass: correct });
-                  }}
+                  onClick={() => grade(correct)}
                 >
                   {correct ? "答对了" : "答错了"}
                 </button>
