@@ -497,3 +497,112 @@ button.missed[aria-pressed="true"],
     flex-wrap: wrap;
   }
 }
+.heading h1 {
+  margin-right: auto;
+}
+.switch {
+  padding: 8px 14px;
+  gap: 5px;
+  font-size: 15px;
+}
+.round {
+  min-width: 0;
+  width: 100%;
+  display: grid;
+  gap: 16px;
+}
+.round > .spread button,
+.finish .actions button:not(.primary) {
+  color: var(--accent);
+  font-weight: 600;
+}
+.picker > button {
+  width: 100%;
+  padding: 17px 10px;
+  border-top: 1px solid var(--border);
+  justify-content: flex-start;
+  gap: 10px;
+}
+.picker strong {
+  margin-left: auto;
+  font-size: 15px;
+  color: var(--accent);
+}
+.counts {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 13px 0 0;
+  font-size: 14px;
+  color: #566979;
+}
+.counts span:first-child,
+.correct,
+.learned h2 {
+  color: #137150;
+}
+.counts span:nth-child(2),
+.incorrect {
+  color: #b3263c;
+}
+.choice {
+  display: flex;
+  gap: 13px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  text-align: left;
+}
+.speed .stem {
+  line-height: 1.65;
+  margin: 12px 0;
+  font-size: 17px;
+}
+.speed article {
+  padding: 14px;
+  margin: 12px 0;
+}
+.speed article p {
+  margin: 6px 0;
+}
+.reveal {
+  margin-top: 13px;
+  width: 100%;
+}
+.rate {
+  display: flex;
+  gap: 12px;
+  margin: 12px 0;
+}
+.rate button {
+  flex: 1;
+  border: 1px solid;
+  padding: 10px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+.finish .actions {
+  margin-bottom: 0;
+}
+.learned .grid button {
+  background: #168358;
+  color: white;
+}
+@media (max-width: 760px) {
+  .heading {
+    gap: 6px;
+  }
+  .heading .primary,
+  .heading .mobileNav {
+    font-size: 14px;
+    padding: 8px;
+  }
+  .picker > button {
+    gap: 5px;
+    padding: 15px 0;
+    font-size: 15px;
+  }
+  .picker small,
+  .picker strong {
+    font-size: 13px;
+  }
+}

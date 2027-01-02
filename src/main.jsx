@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BookOpen,
+  Zap,
   Star,
   ChevronLeft,
   ChevronRight,
@@ -123,6 +124,11 @@ function NumberGrid({ items, current, db, go }) {
           item.number +
           "题，" +
           statusName(value) +
+          "，答对" +
+          stats(db, item).right +
+          "次，答错" +
+          stats(db, item).wrong +
+          "次" +
           (saved ? "，已收藏" : "");
         return (
           <button
@@ -141,12 +147,128 @@ function NumberGrid({ items, current, db, go }) {
     </div>
   );
 }
+
+const batchSizes = [5, 3, 1, 1];
+const emptyStats = { right: 0, wrong: 0, streak: 0 };
+function stats(db, item) {
+  return db.stats?.[item.i] || emptyStats;
+}
+function mastered(db, item) {
+  return stats(db, item).streak >= 3;
+}
+function Stats({ db, item }) {
+  const record = stats(db, item);
+  return (
+    <div className="counts">
+      <span>答对 {record.right}</span>
+      <span>答错 {record.wrong}</span>
+      <span>
+        {record.streak >= 3 ? "已牢记 · " : ""}连对 {record.streak} 次
+      </span>
+    </div>
+  );
+}
+function draw(items, size, db) {
+  return items
+    .map((item) => {
+      const { right, wrong } = stats(db, item);
+      return { item, count: right + wrong, random: Math.random() };
+    })
+    .sort((a, b) => a.count - b.count || a.random - b.random)
+    .slice(0, size)
+    .map((entry) => entry.item);
+}
+function SpeedCard({ item, db, rate, judgment }) {
+  const [revealed, reveal] = useState(false);
+  return (
+    <section className="panel speed">
+      <div className="spread">
+        <strong>
+          {item.type} · 第 {item.number} 题
+        </strong>
+        {judgment !== undefined && (
+          <b className={judgment ? "correct" : "incorrect"}>
+            {judgment ? "答对了" : "答错了"}
+          </b>
+        )}
+      </div>
+      <Stats db={db} item={item} />
+      <h3 className="stem">{item.t}</h3>
+      {item.pic && <img className="pic" src={item.pic} alt="题目配图" />}
+      {item.o?.map((text, i) => (
+        <div
+          key={i}
+          className={
+            "choice " + (revealed && letters[i] === item.a ? "good" : "")
+          }
+        >
+          <b>{letters[i]}</b>
+          {text}
+        </div>
+      ))}
+      {revealed ? (
+        <>
+          <article>
+            {item.o ? (
+              <strong>
+                文档答案　{item.a}　{item.o[letters.indexOf(item.a)]}
+              </strong>
+            ) : item.a ? (
+              <strong>文档答案　{item.a.join(" / ")}</strong>
+            ) : (
+              <>
+                <strong>参考答案</strong>
+                {item.i >= 142 ? (
+                  <Flow i={item.i - 142} />
+                ) : (
+                  <p>{item.quick}</p>
+                )}
+              </>
+            )}
+          </article>
+          {judgment === undefined && (
+            <div className="rate">
+              <button className="known" onClick={() => rate(item, true)}>
+                答对了
+              </button>
+              <button className="missed" onClick={() => rate(item, false)}>
+                答错了
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        <button className="primary reveal" onClick={() => reveal(true)}>
+          看答案
+        </button>
+      )}
+    </section>
+  );
+}
 function App() {
   const [db, setDb] = useState(read);
   const [index, setIndex] = useState(() => (Q[db.current] ? db.current : 0));
   const [answers, setAnswers] = useState({});
   const [failed, setFailed] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [mode, setMode] = useState("practice");
+  const [round, setRound] = useState([]);
+  const [ratings, setRatings] = useState({});
+  const [roundId, setRoundId] = useState(0);
+  const pending = sections.map(({ type, items }) => ({
+    type,
+    items: items.filter((item) => !mastered(db, item)),
+  }));
+  const learned = sections
+    .map(({ type, items }) => ({
+      type,
+      items: items.filter((item) => mastered(db, item)),
+    }))
+    .filter((section) => section.items.length);
+  const learnedCount = learned.reduce((sum, s) => sum + s.items.length, 0);
+  const active = Q.filter((item) => !mastered(db, item));
+  const completed = Object.keys(ratings).length;
+  const batch = mode === "round";
   const q = Q[index];
   const number = sections
     .find((section) => section.type === q.type)
@@ -162,8 +284,8 @@ function App() {
     0,
   );
   const saved = !!db["s" + index];
-  const known = Q.filter((item) => db[item.i] === 1).length;
-  const missed = Q.filter((item) => db[item.i] === -1).length;
+  const known = active.filter((item) => db[item.i] === 1).length;
+  const missed = active.filter((item) => db[item.i] === -1).length;
   function save(patch) {
     const next = { ...db, ...patch };
     setDb(next);
@@ -173,7 +295,36 @@ function App() {
       setFailed(true);
     }
   }
+  function changeMode(next) {
+    setMode(next);
+    setExpanded(false);
+    window.scrollTo(0, 0);
+  }
+  function startRound(i) {
+    setRound(draw(pending[i].items, batchSizes[i], db));
+    setRoundId((id) => id + 1);
+    setRatings({});
+    changeMode("round");
+  }
+  function record(item, correct) {
+    const prev = stats(db, item);
+    const next = {
+      right: prev.right + Number(correct),
+      wrong: prev.wrong + Number(!correct),
+      streak: correct ? prev.streak + 1 : 0,
+    };
+    save({
+      stats: { ...db.stats, [item.i]: next },
+      [item.i]: correct ? 1 : -1,
+    });
+  }
+  function rate(item, correct) {
+    if (ratings[item.i] !== undefined) return;
+    record(item, correct);
+    setRatings({ ...ratings, [item.i]: correct });
+  }
   function go(i) {
+    setMode("practice");
     setExpanded(false);
     setIndex(i);
     save({ current: i });
@@ -196,7 +347,22 @@ function App() {
       </header>
       <main>
         <div className="spread heading">
-          <h1>题库练习</h1>
+          <h1>{mode === "practice" ? "题库练习" : "速刷"}</h1>
+          <button
+            className="primary switch"
+            onClick={() =>
+              changeMode(mode === "practice" ? "choose" : "practice")
+            }
+          >
+            {mode === "practice" ? (
+              <>
+                <Zap size={16} />
+                速刷
+              </>
+            ) : (
+              "返回题库"
+            )}
+          </button>
           <button
             className="mobileNav"
             onClick={() => setExpanded(!expanded)}
@@ -208,77 +374,162 @@ function App() {
         </div>
         {failed && <p>当前浏览器无法保存标记，刷新后可能丢失。</p>}
         <div className="workspace">
-          <section className="panel">
-            <div className="spread">
-              <strong>
-                {q.type} · 第 {number} 题
-              </strong>
-              <div className="tools">
-                <small>
-                  当前位置 {index + 1} / {Q.length}
-                </small>
+          {mode === "choose" ? (
+            <section className="panel picker">
+              <h2>选择题型</h2>
+              <p>
+                先在心里作答，点开答案后自评。连续答对 3
+                次移入「牢记」，答错一次重新累计连对次数。
+              </p>
+              {pending.map(({ type, items }, i) => (
                 <button
-                  className="favorite"
-                  aria-pressed={saved}
-                  aria-label={saved ? "取消收藏" : "收藏本题"}
-                  onClick={() => save({ ["s" + index]: !saved })}
+                  key={type}
+                  disabled={!items.length}
+                  onClick={() => startRound(i)}
                 >
-                  <Star size={18} fill={saved ? "#f4b82f" : "none"} />
-                  {saved ? "已收藏" : "收藏"}
-                </button>
-              </div>
-            </div>
-            <Card
-              key={index}
-              q={q}
-              answer={answers[index] || {}}
-              update={update}
-            />
-            <div className="controls">
-              <button disabled={index === 0} onClick={() => go(index - 1)}>
-                <ChevronLeft size={16} />
-                上一题
-              </button>
-              {[1, -1].map((value) => (
-                <button
-                  key={value}
-                  className={value === 1 ? "known" : "missed"}
-                  aria-pressed={db[index] === value}
-                  onClick={() =>
-                    save({ [index]: db[index] === value ? 0 : value })
-                  }
-                >
-                  {value === 1 ? <Check size={17} /> : <X size={17} />}
-                  {statusName(value)}
+                  <b>{type}</b>
+                  <small>剩余 {items.length} 题</small>
+                  <strong>
+                    {items.length
+                      ? "本轮 " + Math.min(batchSizes[i], items.length) + " 题"
+                      : "全部牢记"}
+                  </strong>
+                  <ChevronRight size={16} />
                 </button>
               ))}
-              <button
-                disabled={index === Q.length - 1}
-                onClick={() => go(index + 1)}
-              >
-                下一题
-                <ChevronRight size={16} />
-              </button>
+            </section>
+          ) : batch ? (
+            <div className="round" key={roundId}>
+              <div className="spread">
+                <b>
+                  {round[0].type} · 已评 {completed} / {round.length}
+                </b>
+                <button onClick={() => changeMode("choose")}>换题型</button>
+              </div>
+              {round.map((item) => (
+                <SpeedCard
+                  key={item.i}
+                  item={item}
+                  db={db}
+                  judgment={ratings[item.i]}
+                  rate={rate}
+                />
+              ))}
+              {completed === round.length && (
+                <section className="panel finish">
+                  <h2>
+                    本轮答对 {Object.values(ratings).filter(Boolean).length} /{" "}
+                    {round.length} 题
+                  </h2>
+                  <div className="actions">
+                    {pending[types.indexOf(round[0].type)].items.length ? (
+                      <button
+                        className="primary"
+                        onClick={() => startRound(types.indexOf(round[0].type))}
+                      >
+                        再刷一轮
+                      </button>
+                    ) : (
+                      <b>本题型已全部牢记</b>
+                    )}
+                    <button onClick={() => changeMode("choose")}>换题型</button>
+                  </div>
+                </section>
+              )}
             </div>
-          </section>
+          ) : (
+            <section className="panel">
+              <div className="spread">
+                <strong>
+                  {q.type} · 第 {number} 题
+                </strong>
+                <div className="tools">
+                  <small>
+                    当前位置 {index + 1} / {Q.length}
+                  </small>
+                  <button
+                    className="favorite"
+                    aria-pressed={saved}
+                    aria-label={saved ? "取消收藏" : "收藏本题"}
+                    onClick={() => save({ ["s" + index]: !saved })}
+                  >
+                    <Star size={18} fill={saved ? "#f4b82f" : "none"} />
+                    {saved ? "已收藏" : "收藏"}
+                  </button>
+                </div>
+              </div>
+              <Stats db={db} item={q} />
+              <Card
+                record={record}
+                key={index}
+                q={q}
+                answer={answers[index] || {}}
+                update={update}
+              />
+              <div className="controls">
+                <button disabled={index === 0} onClick={() => go(index - 1)}>
+                  <ChevronLeft size={16} />
+                  上一题
+                </button>
+                {[1, -1].map((value) => (
+                  <button
+                    key={value}
+                    className={value === 1 ? "known" : "missed"}
+                    aria-pressed={db[index] === value}
+                    onClick={() =>
+                      save({ [index]: db[index] === value ? 0 : value })
+                    }
+                  >
+                    {value === 1 ? <Check size={17} /> : <X size={17} />}
+                    {statusName(value)}
+                  </button>
+                ))}
+                <button
+                  disabled={index === Q.length - 1}
+                  onClick={() => go(index + 1)}
+                >
+                  下一题
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            </section>
+          )}
           <aside className={expanded ? "expanded" : ""}>
             <div className="spread">
               <h2>答题卡</h2>
               <small>
-                已标记 {known + missed} / {Q.length}
+                待牢记 {active.length} / {Q.length}
               </small>
             </div>
             <div className="legend">
               <span>记住了 {known}</span>
               <span>不会 {missed}</span>
-              <span>未标记 {Q.length - known - missed}</span>
+              <span>未标记 {active.length - known - missed}</span>
             </div>
             <div className="numbers">
-              {sections.map(({ type, items }) => (
-                <div className="block" key={type}>
-                  <div className="type">
-                    {type} <small>{items.length} 题</small>
+              {pending
+                .filter((section) => section.items.length)
+                .map(({ type, items }) => (
+                  <div className="block" key={type}>
+                    <div className="type">
+                      {type} <small>{items.length} 题</small>
+                    </div>
+                    <NumberGrid items={items} current={q} db={db} go={go} />
                   </div>
+                ))}
+            </div>
+            <div className="favorites learned">
+              <div className="spread">
+                <h2>
+                  <Check size={19} />
+                  牢记
+                </h2>
+                <small>共 {learnedCount} 题</small>
+              </div>
+              {!learnedCount && <p>连续答对 3 次后移到这里，速刷自动跳过。</p>}
+              {learned.map(({ type, items }) => (
+                <div key={type}>
+                  <div className="type">{type}</div>
                   <NumberGrid items={items} current={q} db={db} go={go} />
                 </div>
               ))}
@@ -307,7 +558,7 @@ function App() {
     </>
   );
 }
-function Card({ q, answer, update }) {
+function Card({ q, answer, update, record }) {
   const { v = q.o || !q.a ? "" : [], show = false, pass = null } = answer;
   const V = (v) => update({ v });
   const norm = (s) => s?.replace(/\s/g, "").toLowerCase();
@@ -315,6 +566,7 @@ function Card({ q, answer, update }) {
     const correct = q.o
       ? q.a === v
       : q.a?.every((a, i) => norm(a) === norm(v[i]));
+    if (q.a) record(q, correct);
     update({ show: true, pass: correct });
   }
   return (
@@ -403,6 +655,22 @@ function Card({ q, answer, update }) {
               </p>
             )}
           </article>
+          {pass === null && (
+            <div className="rate">
+              {[true, false].map((correct) => (
+                <button
+                  key={String(correct)}
+                  className={correct ? "known" : "missed"}
+                  onClick={() => {
+                    record(q, correct);
+                    update({ pass: correct });
+                  }}
+                >
+                  {correct ? "答对了" : "答错了"}
+                </button>
+              ))}
+            </div>
+          )}
           <button
             className="retry"
             onClick={() =>
