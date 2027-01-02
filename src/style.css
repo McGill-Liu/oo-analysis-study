@@ -592,3 +592,24 @@ button.missed[aria-pressed="true"],
     font-size: 13px;
   }
 }
+.countdown {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-height: 32px;
+}
+.countdown.urgent {
+  color: #b3263c;
+}
+.countdown button {
+  margin-left: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #ffe5e7;
+  color: #a82036;
+}

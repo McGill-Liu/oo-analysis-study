@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BookOpen,
+  Timer,
   Zap,
   Star,
   ChevronLeft,
@@ -205,7 +206,33 @@ function draw(items, size, db) {
     .slice(0, size)
     .map((entry) => entry.item);
 }
-function SpeedCard({ item, db, rate, judgment }) {
+function Countdown({ onMiss }) {
+  const [seconds, setSeconds] = useState(20);
+  useEffect(() => {
+    const deadline = Date.now() + 20000;
+    const interval = setInterval(() => {
+      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setSeconds(left);
+      if (!left) clearInterval(interval);
+    }, 200);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className={seconds <= 5 ? "countdown urgent" : "countdown"}>
+      <Timer size={17} />
+      {seconds ? (
+        <span role="timer">剩余 {seconds} 秒</span>
+      ) : (
+        <>
+          <span role="status">时间到</span>
+          <button onClick={onMiss}>标记为答错</button>
+        </>
+      )}
+    </div>
+  );
+}
+function SpeedCard({ item, db, rate, judgment, active }) {
   const [revealed, reveal] = useState(false);
   return (
     <section className="panel speed">
@@ -220,6 +247,14 @@ function SpeedCard({ item, db, rate, judgment }) {
         )}
       </div>
       <Stats db={db} item={item} />
+      {active && item.a && !revealed && (
+        <Countdown
+          onMiss={() => {
+            reveal(true);
+            rate(item, false);
+          }}
+        />
+      )}
       <h3 className="stem">{item.t}</h3>
       {item.pic && <img className="pic" src={item.pic} alt="题目配图" />}
       {item.o?.map((text, i) => (
@@ -433,6 +468,10 @@ function App() {
                   key={item.i}
                   item={item}
                   db={db}
+                  active={
+                    item ===
+                    round.find((entry) => ratings[entry.i] === undefined)
+                  }
                   judgment={ratings[item.i]}
                   rate={rate}
                 />
@@ -595,6 +634,14 @@ function Card({ q, answer, update, record }) {
   }
   return (
     <>
+      {!show && q.a && (
+        <Countdown
+          onMiss={() => {
+            record(q, false);
+            update({ show: true, pass: false });
+          }}
+        />
+      )}
       <h3 className="stem">{q.t}</h3>
       {q.pic && <img className="pic" src={q.pic} />}
       {q.o ? (
